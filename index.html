@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abhiroop Verma | AI student at NUS</title>
+  <meta name="description" content="Abhiroop Verma: AI undergrad at NUS building transformers, forecasting systems and strategy engines. Learning reinforcement learning, thinking about game theory.">
+  <meta name="theme-color" content="#090b10">
+  <meta property="og:title" content="Abhiroop Verma">
+  <meta property="og:description" content="AI undergrad at NUS. Transformers, forecasting, strategy engines, and lately a lot of reinforcement learning.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://abhiroopverma.com/">
+  <!-- PLACEHOLDER: add og:image once there's a 1200x630 preview image at /assets/og.png -->
+  <link rel="canonical" href="https://abhiroopverma.com/">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,300..800&family=Instrument+Sans:ital,wght@0,400..600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#about">Skip to content</a>
+
+  <header class="nav" id="nav">
+    <a class="nav-mark" href="#top" aria-label="Back to top">AV</a>
+    <nav aria-label="Sections">
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#path">Path</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <p class="nav-clock" aria-label="Local time in Singapore"><span id="clock">--:--</span> in Singapore</p>
+  </header>
+
+  <main id="top">
+    <!-- HERO: live value-iteration field. Cursor = reward, click = wall. -->
+    <section class="hero" aria-labelledby="hero-title">
+      <canvas id="field" aria-hidden="true"></canvas>
+      <div class="hero-scrim" aria-hidden="true"></div>
+
+      <div class="hero-copy">
+        <h1 id="hero-title" class="hero-name">
+          <span class="line"><span class="word">Abhiroop</span></span>
+          <span class="line"><span class="word">Verma</span></span>
+        </h1>
+        <p class="hero-lede">
+          AI student at NUS. I build models from scratch until I understand why they work,
+          and lately I'm teaching agents to make decisions.
+        </p>
+      </div>
+
+      <div class="hero-panel" id="panel">
+        <p class="panel-title">What you're looking at</p>
+        <p class="panel-body">
+          Every dot is a state. Your cursor is the reward. The glow spreading out is
+          value iteration solving for it live, and the bright dots are agents
+          following the greedy policy. Click anywhere to drop a wall.
+        </p>
+        <label class="gamma">
+          <span>Discount γ <output id="gamma-out">0.93</output></span>
+          <input id="gamma" type="range" min="0.70" max="0.99" step="0.01" value="0.93">
+        </label>
+        <div class="panel-actions">
+          <button type="button" id="clear-walls">Clear walls</button>
+          <span class="sweeps"><span id="sweeps">0</span> sweeps</span>
+        </div>
+      </div>
+
+      <a class="hero-down" href="#work">See the work</a>
+    </section>
+
+    <!-- WORK -->
+    <section class="section work" id="work" aria-labelledby="work-title">
+      <div class="section-head">
+        <h2 id="work-title">Things I've built</h2>
+        <p>Most of these started as "how hard can it be?" Open one to see what I learned.</p>
+      </div>
+
+      <ol class="projects" role="list">
+        <li class="project" data-viz="pitwall">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-pitwall">
+            <span class="p-name">Pitwall</span>
+            <span class="p-line">F1 pit-strategy engine</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-pitwall" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                A 1v1 Formula 1 strategy engine. It predicts when your rival will pit,
+                simulates the rest of the race thousands of times with Monte Carlo, and
+                recommends when you should stop.
+              </p>
+              <p>
+                Under the hood: a tyre-degradation model, a pit-hazard model and a race
+                simulator, tied together with dynamic programming. Trained and tested on
+                70 races from 2023 to 2025. Halfway through I found a data leak that made
+                everything look better than it was. Fixing it taught me more than the model did.
+              </p>
+              <ul class="tags" role="list"><li>Monte Carlo</li><li>Dynamic programming</li><li>Calibration</li><li>Python</li></ul>
+              <!-- PLACEHOLDER: add repo / demo link -->
+              <p class="p-links"><span class="soon">Repo link coming soon</span></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="project" data-viz="aerocast">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-aerocast">
+            <span class="p-name">AeroCast AI</span>
+            <span class="p-line">Airport delay forecasting</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-aerocast" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                Built for Autonomous SG 2026. Forecasts airport arrival capacity and
+                severe-delay risk 3 to 12 hours ahead, from flight, weather, runway and
+                wind data, with a Streamlit dashboard on top.
+              </p>
+              <p>
+                The hard part wasn't the model, it was being honest about it: leakage-safe
+                time-series features, calibrated probabilities, and validating across
+                airports (ATL and DFW) instead of just within one. A live weather feed and
+                an LLM briefing layer turn the numbers into something an operator can read.
+              </p>
+              <ul class="tags" role="list"><li>Time series</li><li>Calibration</li><li>Streamlit</li><li>LLM briefings</li></ul>
+              <!-- PLACEHOLDER: add repo / demo link -->
+              <p class="p-links"><span class="soon">Repo link coming soon</span></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="project" data-viz="gpt">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-gpt">
+            <span class="p-name">GPT-2, from scratch</span>
+            <span class="p-line">124M parameters, in PyTorch</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-gpt" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                I rebuilt the 124M-parameter GPT-2 from the paper: token and positional
+                embeddings, 12 transformer blocks, masked multi-head self-attention,
+                residuals, the lot. Then the full training pipeline around it, from
+                tokenization and batching to checkpointing and sampling.
+              </p>
+              <p>The picture on the left is a causal attention pattern. Hover it.</p>
+              <ul class="tags" role="list"><li>Transformers</li><li>PyTorch</li><li>Self-attention</li></ul>
+              <!-- PLACEHOLDER: add repo link -->
+              <p class="p-links"><span class="soon">Repo link coming soon</span></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="project" data-viz="dna">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-dna">
+            <span class="p-name">DNA Sequence Transformer</span>
+            <span class="p-line">Language modelling, but for genomes</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-dna" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                Same idea as GPT-2, different alphabet. A 124M-parameter transformer that
+                generates DNA sequences, with NLP-style tokenization, positional encoding
+                and autoregressive decoding adapted to A, C, G and T.
+              </p>
+              <ul class="tags" role="list"><li>Transformers</li><li>Bioinformatics</li><li>PyTorch</li></ul>
+              <p class="p-links"><a href="https://github.com/AbhiroopVerma/DNA-Sequence-Transformer" target="_blank" rel="noopener">View on GitHub</a></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="project" data-viz="cliff">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-cliff">
+            <span class="p-name">Cliffhanger</span>
+            <span class="p-line">visionOS climbing trainer, Apple Spatial Hack</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-cliff" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                A visionOS 27 prototype that helps rock climbers build confidence by
+                practising routes in immersive environments. I led the concept and the
+                full-stack build in a team of four, wrote the spatial interactions in
+                Swift, SwiftUI and RealityKit, and demoed it to the judges.
+              </p>
+              <ul class="tags" role="list"><li>visionOS</li><li>RealityKit</li><li>SwiftUI</li><li>Team lead</li></ul>
+              <!-- PLACEHOLDER: add demo video link -->
+              <p class="p-links"><span class="soon">Demo video coming soon</span></p>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="about-grid">
+        <div class="about-side">
+          <h2 id="about-title">About</h2>
+          <!-- PLACEHOLDER: replace with <img src="assets/me.jpg" alt="Abhiroop Verma"> -->
+          <figure class="portrait" aria-label="Photo coming soon">
+            <span>Photo<br>coming soon</span>
+          </figure>
+        </div>
+        <div class="about-text">
+          <p class="about-big">
+            On paper I spend most of my time around AI and algorithms. In practice I'm
+            just as likely to be singing, talking to someone I met five minutes ago,
+            or chasing an idea that has nothing to do with what I sat down to study.
+          </p>
+          <p>
+            I'm 18 and in my first year of Artificial Intelligence at the National
+            University of Singapore, with minors in Quantitative Finance and Management.
+            I taught myself machine learning, deep learning and transformers mostly by
+            rebuilding things. What I care about isn't just getting a model to run, it's
+            knowing why it works, where it breaks, and whether it's actually useful to anyone.
+          </p>
+          <p>
+            Right now that curiosity points at reinforcement learning. I'm fascinated by
+            systems that don't just process information but act in an environment, learn
+            from what happens and get better. Longer term I want to see where RL, game
+            theory and AI meet, which is also why quant work pulls at me: it's decision-making
+            under uncertainty with the scoreboard turned on.
+          </p>
+          <p>
+            I'm a people person too. Working directly with clients taught me the gap between
+            what someone asks for and what they need, and leading teams taught me when to talk
+            and when to listen. I'd rather be the youngest person in a room of people who know
+            more than me than the smartest one in a room that doesn't.
+          </p>
+
+          <dl class="facts">
+            <div><dt>Studying</dt><dd>BComp (Hons) Artificial Intelligence, NUS</dd></div>
+            <div><dt>Minors</dt><dd>Quantitative Finance, Management</dd></div>
+            <div><dt>Learning</dt><dd>Reinforcement learning, game theory</dd></div>
+            <div><dt>Writes in</dt><dd>Python, C++, Java, SQL, Swift</dd></div>
+            <div><dt>Works with</dt><dd>PyTorch, TensorFlow, Hugging Face, scikit-learn, NumPy</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- PATH: a real timeline, newest first -->
+    <section class="section path" id="path" aria-labelledby="path-title">
+      <div class="section-head">
+        <h2 id="path-title">How I got here</h2>
+        <p>Newest first. The early stuff is hardware, which surprises people.</p>
+      </div>
+      <ol class="timeline" role="list">
+        <li>
+          <time>Aug 2026</time>
+          <div>
+            <h3>Started at NUS</h3>
+            <p>BComp in Artificial Intelligence, minors in Quant Finance and Management. Member of NUS Computing Club.</p>
+          </div>
+        </li>
+        <li>
+          <time>Aug 2026</time>
+          <div>
+            <h3>Apple Spatial Hack</h3>
+            <p>Led Cliffhanger, a four-person visionOS prototype for climbers.</p>
+          </div>
+        </li>
+        <li>
+          <time>Apr 2026</time>
+          <div>
+            <h3>Finished school with 98.75%</h3>
+            <p>ISC at St. Mary's School, full marks in Computer Science, regional ranker.</p>
+          </div>
+        </li>
+        <li>
+          <time>Jan – Apr 2026</time>
+          <div>
+            <h3>Tech developer at AerionTech</h3>
+            <p>Shipped around 50 web pages and five server deployments for 10 clients, and did my own client acquisition across roughly 500 emails, calls and meetings.</p>
+          </div>
+        </li>
+        <li>
+          <time>May 2024</time>
+          <div>
+            <h3>IIT Delhi research mentorship</h3>
+            <p>Redesigned my seed-sowing machine from three wheels to four after faculty review, and spent a lot of time talking agriculture and AI with professors.</p>
+          </div>
+        </li>
+        <li>
+          <time>2022 – 2024</time>
+          <div>
+            <h3>Inspire-Manak national qualifier</h3>
+            <p>Out of about a million entries. Hand-built a semi-automatic seed-sowing machine for small farmers: 22 cm spacing, 6 cm depth, 1.5 seeds a second.</p>
+          </div>
+        </li>
+        <li>
+          <time>2023 – 2025</time>
+          <div>
+            <h3>National Children's Science Congress</h3>
+            <p>National qualifier out of 500K+. Led a team of four, surveyed 30+ sites in Mirzapur and made bricks from 60% waste plastic.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- OFF THE KEYBOARD -->
+    <section class="section off" aria-labelledby="off-title">
+      <div class="section-head">
+        <h2 id="off-title">Off the keyboard</h2>
+      </div>
+      <div class="off-grid">
+        <article class="off-item off-sing">
+          <h3>Singing</h3>
+          <p>Probably the thing that brings me the most joy. I was choir head at school, and it's where I learned to be comfortable in front of people and to practise something until it gets better.</p>
+          <!-- PLACEHOLDER: link a recording (YouTube / SoundCloud / Instagram) -->
+          <p class="soon">A recording is coming soon</p>
+          <div class="wave" aria-hidden="true"></div>
+        </article>
+        <article class="off-item">
+          <h3>Gym and running</h3>
+          <p>Lifting keeps me honest and running keeps me sane.</p>
+          <!-- PLACEHOLDER: a PB, a race, a weekly km number -->
+        </article>
+        <article class="off-item">
+          <h3>Rabbit holes</h3>
+          <p>Currently MIT OCW quantum physics, for no reason other than wanting to know. Also chess, cricket, badminton and squash.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="contact-title">Say hello</h2>
+      <p class="contact-lede">Research, internships, a project idea, or just a good conversation. I reply to everything.</p>
+      <button class="email" type="button" id="email" data-email="abhiroopverma.info@gmail.com">
+        <span class="email-addr">abhiroopverma.info@gmail.com</span>
+        <span class="email-hint" id="email-hint">Click to copy</span>
+      </button>
+      <ul class="socials" role="list">
+        <li><a href="https://www.linkedin.com/in/abhiroopverma" target="_blank" rel="noopener">LinkedIn</a></li>
+        <li><a href="https://github.com/AbhiroopVerma" target="_blank" rel="noopener">GitHub</a></li>
+        <!-- PLACEHOLDER: drop the CV at assets/Abhiroop_Verma_CV.pdf, then swap this span for:
+             <a href="assets/Abhiroop_Verma_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a> -->
+        <li><span class="soon">CV coming soon</span></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year">2026</span> Abhiroop Verma</p>
+    <p class="keys">Shortcuts: <kbd>G</kbd> GitHub, <kbd>L</kbd> LinkedIn, <kbd>E</kbd> copy email, <kbd>W</kbd> clear walls</p>
+  </footer>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
