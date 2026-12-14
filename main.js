@@ -221,7 +221,7 @@
       ctx.lineWidth = 1;
       for (let band = 0; band < 3; band++) {
         ctx.beginPath();
-        ctx.strokeStyle = `rgba(255,179,71,${0.12 + band * 0.12})`;
+        ctx.strokeStyle = `rgba(255,${79 + band * 30},${163 - band * 50},${0.12 + band * 0.12})`;
         for (let i = 0; i < n; i++) {
           if (wall[i] || i === goal) continue;
           const v = V[i];
@@ -487,14 +487,14 @@
         };
         line(0.08, 0.5, 0, "rgba(141,147,162,0.6)", 1, [4, 4]);
         line(0.08, 0.514, 0.05, "#5361ff", 2);
-        line(0.08, 0.954, 0.06, "#ffb347", 2);
+        line(0.08, 0.954, 0.06, "#ff8a3d", 2);
         axisLabel(ctx, "Exploitability on Kuhn poker, chips per hand", pad.l, 20);
         axisLabel(ctx, "10 iterations", pad.l, h - 10);
         axisLabel(ctx, "10,000", w - pad.r, h - 10, "right");
         if (t >= 1) {
           ctx.font = "600 12px 'Instrument Sans', sans-serif"; ctx.textAlign = "left";
           const T2 = 10 ** 2.7;
-          ctx.fillStyle = "#ffb347"; ctx.fillText("alternating updates, ends at 1.1×10⁻⁴", pad.l + 8, ly(2.5e-4));
+          ctx.fillStyle = "#ff8a3d"; ctx.fillText("alternating updates, ends at 1.1×10⁻⁴", pad.l + 8, ly(2.5e-4));
           ctx.fillStyle = "#8f9aff"; ctx.fillText("simultaneous, ends at 2.3×10⁻³", lx(T2), ly(curve(T2, 0.08, 0.514, 0)) - 14);
         }
         axisLabel(ctx, "Dashed: the 1/√T bound", w - pad.r, 20, "right");
@@ -520,13 +520,13 @@
           const x0 = pad.l + i * gw, bw = Math.min(26, gw * 0.3);
           const cx = x0 + gw / 2;
           ctx.fillStyle = "#ece8df"; ctx.fillRect(cx - bw - 2, Y(real[i] * k), bw, Y(0) - Y(real[i] * k));
-          ctx.fillStyle = "#ffb347"; ctx.fillRect(cx + 2, Y(model[i] * k), bw, Y(0) - Y(model[i] * k));
+          ctx.fillStyle = "#ff8a3d"; ctx.fillRect(cx + 2, Y(model[i] * k), bw, Y(0) - Y(model[i] * k));
           axisLabel(ctx, b, cx, h - 26, "center");
         });
         axisLabel(ctx, "laps between the two stops", (pad.l + w - pad.r) / 2, h - 8, "center");
         axisLabel(ctx, "First stopper ahead after the cycle, 992 real cycles", pad.l, 20);
         ctx.fillStyle = "#ece8df"; ctx.fillRect(pad.l, 30, 9, 9); axisLabel(ctx, "real", pad.l + 14, 39);
-        ctx.fillStyle = "#ffb347"; ctx.fillRect(pad.l + 52, 30, 9, 9); axisLabel(ctx, "model", pad.l + 66, 39);
+        ctx.fillStyle = "#ff8a3d"; ctx.fillRect(pad.l + 52, 30, 9, 9); axisLabel(ctx, "model", pad.l + 66, 39);
       };
     },
 
@@ -536,7 +536,7 @@
         ["Current plan", 4945, "#8d93a2"],
         ["Berth + crane optimiser alone", 68807, "#5361ff"],
         ["Joint planner", 9192, "#8d93a2"],
-        ["Twin-guided search", 4557, "#ffb347"],
+        ["Twin-guided search", 4557, "#ff8a3d"],
       ];
       return (t) => {
         const { ctx, w, h } = sizeCanvas(canvas);
@@ -560,8 +560,8 @@
     // The risk model's catch rate against picking flights at random.
     aerocast(canvas) {
       const groups = [
-        ["Severe delays caught, reviewing the top 20% of flights", [["model", 55, "#ffb347"], ["random pick", 20, "#5361ff"]], (v) => v + "%", 100],
-        ["Precision-recall AUC", [["model", 0.18, "#ffb347"], ["base rate", 0.12, "#5361ff"]], (v) => v.toFixed(2), 0.3],
+        ["Severe delays caught, reviewing the top 20% of flights", [["model", 55, "#ff8a3d"], ["random pick", 20, "#5361ff"]], (v) => v + "%", 100],
+        ["Precision-recall AUC", [["model", 0.18, "#ff8a3d"], ["base rate", 0.12, "#5361ff"]], (v) => v.toFixed(2), 0.3],
       ];
       return (t) => {
         const { ctx, w, h } = sizeCanvas(canvas);
@@ -616,7 +616,7 @@
         geom = { cell, y0 };
         ctx.font = "12px 'Instrument Sans', sans-serif";
         for (let i = 0; i < n; i++) {
-          ctx.fillStyle = hover === i ? "#ffb347" : "#8d93a2";
+          ctx.fillStyle = hover === i ? "#ff8a3d" : "#8d93a2";
           ctx.textAlign = "right";
           ctx.fillText(toks[i].trim(), labelW, y0 + i * cell + cell * 0.65);
           for (let j = 0; j < n; j++) {
@@ -644,7 +644,7 @@
     // A prompt, then generated bases arriving one at a time.
     dna(canvas) {
       const B = "ACGT";
-      const COL = { A: "#ffb347", C: "#5361ff", G: "#ece8df", T: "#8d93a2" };
+      const COL = { A: "#ff8a3d", C: "#5361ff", G: "#ece8df", T: "#8d93a2" };
       const rng = makeRng(11);
       const seq = Array.from({ length: 400 }, () => B[Math.floor(rng() * 4)]);
       const prompt = 14;
@@ -666,7 +666,7 @@
         ctx.globalAlpha = 1;
         const k = gen, r = Math.floor(k / perRow), c = k % perRow;
         if (k < total && Math.floor(now / 400) % 2 === 0) {
-          ctx.fillStyle = "#ffb347";
+          ctx.fillStyle = "#ff8a3d";
           ctx.fillRect(16 + c * cw + 3, 32 + r * ch, 2, 18);
         }
         axisLabel(ctx, "Faded: prompt. Bright: sampled one base at a time", 16, 20);
@@ -682,7 +682,7 @@
         const { ctx, w, h } = sizeCanvas(canvas);
         for (const hd of holds) {
           const on = route.includes(hd);
-          ctx.fillStyle = on ? "#ffb347" : "#2a3040";
+          ctx.fillStyle = on ? "#ff8a3d" : "#2a3040";
           ctx.beginPath();
           for (let k = 0; k < 5; k++) {
             const ang = hd.a + (k / 5) * 6.28;
@@ -938,7 +938,7 @@
           }
           if (wv > 0.06) {
             ctx.globalAlpha = Math.min(1, wv + near * 0.4);
-            ctx.fillStyle = "#ffb347";
+            ctx.fillStyle = (c + r) % 2 ? "#ff4fa3" : "#ff8a3d";
             ctx.fillText(ch, x, y);
           } else if (rain > 0 || near > 0) {
             const head = d >= 0 && d < 1;
@@ -993,6 +993,144 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(resize);
     resize();
     return { resize };
+  })();
+
+  /* ================================================================
+     About portrait: a background-removed photo rendered as 1s and 0s,
+     assembled by digit rain, coloured pink to orange top to bottom.
+     Hover scrambles it, click glitches it, and it glitches by itself
+     now and then like a bad signal.
+  ================================================================= */
+  (() => {
+    const canvas = $("#portrait");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const img = new Image();
+    img.src = "assets/me-mask.png";
+    const off = document.createElement("canvas");
+    const octx = off.getContext("2d", { willReadFrequently: true });
+    const CW = 5, CH = 7;
+    let W = 0, H = 0, cols = 0, rows = 0, lum, alpha, bits, reveal, heads = [], rowShift;
+    let running = false, visible = false, last = 0, lastDraw = 0, glitchUntil = 0, nextGlitch = 0;
+    const hover = { c: -99, r: -99, on: false };
+    const PINK = [255, 79, 163], ORANGE = [255, 138, 61], CREAM = [255, 236, 214];
+
+    function build() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width || !img.complete || !img.naturalWidth) return false;
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      cols = Math.floor(W / CW); rows = Math.floor(H / CH);
+      // draw the cutout bottom-aligned, cells are taller than wide so squash y
+      off.width = cols; off.height = rows;
+      octx.clearRect(0, 0, cols, rows);
+      const sx = cols / img.naturalWidth, sy = (rows * CH / CW) / img.naturalHeight;
+      const s = Math.min(sx, sy) * 1.02;
+      const dw = img.naturalWidth * s, dh = img.naturalHeight * s * (CW / CH);
+      octx.drawImage(img, (cols - dw) / 2, rows - dh, dw, dh);
+      const d = octx.getImageData(0, 0, cols, rows).data;
+      lum = new Float32Array(cols * rows); alpha = new Float32Array(cols * rows);
+      for (let i = 0; i < cols * rows; i++) { lum[i] = d[i * 4] / 255; alpha[i] = d[i * 4 + 3] / 255; }
+      bits = new Uint8Array(cols * rows).map(() => (Math.random() < 0.5 ? 1 : 0));
+      reveal = new Uint8Array(cols * rows);
+      rowShift = new Int8Array(rows);
+      heads = Array.from({ length: cols }, () => ({ y: -Math.random() * rows * 0.8, v: 22 + Math.random() * 26, len: 6 + Math.random() * 16 }));
+      if (reduceMotion) { reveal.fill(1); heads.forEach((h) => (h.y = -1e4)); draw(performance.now()); }
+      return true;
+    }
+
+    const mix = (a, b, k) => a.map((v, j) => Math.round(v + (b[j] - v) * k));
+
+    function draw(now) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = `700 ${CH}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "top";
+      const glitching = now < glitchUntil;
+      for (let r = 0; r < rows; r++) {
+        const base = r / rows < 0.55 ? mix(PINK, ORANGE, r / rows / 0.55) : mix(ORANGE, CREAM, (r / rows - 0.55) * 0.5);
+        const shift = glitching ? rowShift[r] : 0;
+        for (let c = 0; c < cols; c++) {
+          const i = r * cols + c;
+          const hd = heads[c];
+          const d = hd.y - r;
+          if (d >= 0 && d < 1.3) { reveal[i] = 1; bits[i] = Math.random() < 0.5 ? 1 : 0; }
+          const near = hover.on ? Math.max(0, 1 - Math.hypot(c - hover.c, (r - hover.r) * (CH / CW)) / 7) : 0;
+          if (near > 0 && Math.random() < 0.45) bits[i] ^= 1;
+          const ch = bits[i] ? "1" : "0";
+          const x = (c + shift) * CW, y = r * CH;
+          const a = alpha[i] * reveal[i];
+          if (a > 0.35) {
+            // the photo: brightness sets the ink, a floor keeps dark hair and shirt visible
+            const v = Math.min(1, Math.pow(lum[i], 1.15) + near * 0.4);
+            const col = mix(base, CREAM, v * v * 0.45);
+            const fill = near > 0.35 ? "#ffffff" : `rgb(${col[0]},${col[1]},${col[2]})`;
+            // a faint pixel underneath each digit so the face reads, digits on top for texture
+            ctx.globalAlpha = 0.28 * v * v;
+            ctx.fillStyle = fill;
+            ctx.fillRect(x, y, CW, CH);
+            ctx.globalAlpha = 0.07 + 0.93 * v;
+            ctx.fillText(ch, x, y);
+          } else {
+            const rain = d >= 0 && d < hd.len ? 1 - d / hd.len : 0;
+            if (rain > 0 || near > 0) {
+              const head = d >= 0 && d < 1;
+              ctx.globalAlpha = head ? 0.85 : Math.max(rain * 0.32, near * 0.4);
+              ctx.fillStyle = head ? "#fff" : (c % 3 ? "#6254ff" : "#ff4fa3");
+              ctx.fillText(ch, x, y);
+            }
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function glitch(now, strength) {
+      glitchUntil = now + 140 + strength * 220;
+      rowShift.fill(0);
+      const bands = 2 + Math.floor(Math.random() * 3 * strength + 1);
+      for (let b = 0; b < bands; b++) {
+        const r0 = Math.floor(Math.random() * rows), len = 2 + Math.floor(Math.random() * 6);
+        const s = Math.round((Math.random() - 0.5) * 8 * strength) || 1;
+        for (let r = r0; r < Math.min(rows, r0 + len); r++) rowShift[r] = s;
+      }
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(64, now - last); last = now;
+      for (let c = 0; c < cols; c++) {
+        const hd = heads[c];
+        hd.y += hd.v * dt / 1000;
+        if (hd.y - hd.len > rows) { hd.y = -Math.random() * rows * 1.4; hd.v = 22 + Math.random() * 26; hd.len = 6 + Math.random() * 16; }
+      }
+      for (let k = 0; k < 10; k++) bits[Math.floor(Math.random() * bits.length)] ^= 1;
+      if (now > nextGlitch) { glitch(now, 0.6); nextGlitch = now + 4000 + Math.random() * 5000; }
+      if (now - lastDraw > 30) { draw(now); lastDraw = now; }
+      requestAnimationFrame(frame);
+    }
+
+    function setRunning(on) {
+      if (reduceMotion || !cols) return;
+      if (on && !running) { running = true; last = lastDraw = performance.now(); nextGlitch = last + 3500; requestAnimationFrame(frame); }
+      if (!on) running = false;
+    }
+
+    canvas.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      hover.c = (e.clientX - r.left) / CW; hover.r = (e.clientY - r.top) / CH; hover.on = true;
+      if (reduceMotion) draw(performance.now());
+    });
+    canvas.addEventListener("pointerleave", () => { hover.on = false; if (reduceMotion) draw(performance.now()); });
+    canvas.addEventListener("click", () => { if (!reduceMotion) glitch(performance.now(), 1.6); });
+
+    const start = () => { if (build()) setRunning(visible && !document.hidden); };
+    img.addEventListener("load", start);
+    if (img.complete) start();
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; setRunning(visible && !document.hidden); }).observe(canvas);
+    document.addEventListener("visibilitychange", () => setRunning(visible && !document.hidden));
+    let rt;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { const was = running; running = false; build(); if (was) setRunning(true); }, 150); });
   })();
 
   /* ================================================================

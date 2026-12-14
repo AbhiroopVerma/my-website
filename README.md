@@ -17,9 +17,9 @@ Run locally: `python3 -m http.server` in this folder, then open http://localhost
 
 Search `PLACEHOLDER` in `index.html`:
 
-- Photo for the About section (`assets/me.jpg`)
+- (About portrait is rendered from `assets/me-mask.png`, a small greyscale cutout)
 - GPT-2 repo link, Cliffhanger demo video
-- A singing recording link
+- A singing recording link (optional)
 - Gym / running detail
 - Social preview image (`assets/og.png`, 1200x630)
 
