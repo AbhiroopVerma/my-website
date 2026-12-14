@@ -24,6 +24,7 @@
   <header class="nav" id="nav">
     <a class="nav-mark" href="#top" aria-label="Back to top">AV</a>
     <nav aria-label="Sections">
+      <a href="#rl">RL</a>
       <a href="#work">Work</a>
       <a href="#about">About</a>
       <a href="#path">Path</a>
@@ -44,17 +45,18 @@
           <span class="line"><span class="word">Verma</span></span>
         </h1>
         <p class="hero-lede">
-          AI student at NUS. I build models from scratch until I understand why they work,
-          and lately I'm teaching agents to make decisions.
+          AI student at NUS, hooked on reinforcement learning. The grid behind this
+          text is a tiny RL world, and your cursor is the reward.
         </p>
       </div>
 
       <div class="hero-panel" id="panel">
-        <p class="panel-title">What you're looking at</p>
+        <p class="panel-title">Yes, this is reinforcement learning</p>
         <p class="panel-body">
-          Every dot is a state. Your cursor is the reward. The glow spreading out is
-          value iteration solving for it live, and the bright dots are agents
-          following the greedy policy. Click anywhere to drop a wall.
+          Every dot is a state and your cursor is the reward. The glow is value
+          iteration running Bellman updates live to work out how good each state is,
+          and the bright dots are agents following the greedy policy to you.
+          Click to drop a wall and watch them replan.
         </p>
         <label class="gamma">
           <span>Discount γ <output id="gamma-out">0.93</output></span>
@@ -67,6 +69,32 @@
       </div>
 
       <a class="hero-down" href="#work">See the work</a>
+    </section>
+
+    <!-- RL: what I'm into right now -->
+    <section class="section now" id="rl" aria-labelledby="rl-title">
+      <div class="now-grid">
+        <h2 id="rl-title">Why reinforcement learning</h2>
+        <p class="now-big">
+          Most of what I've built predicts things. RL is about deciding things: an agent
+          acts, sees what happens, and gets better from experience. That's the part of AI
+          I can't stop thinking about.
+        </p>
+      </div>
+      <ul class="now-list" role="list">
+        <li>
+          <h3>Learning</h3>
+          <p>The foundations, from MDPs and Bellman equations up to policy gradients. The grid at the top of this page is the dynamic-programming end of that, running in your browser.</p>
+        </li>
+        <li>
+          <h3>Building</h3>
+          <p><a href="#work">CFR Market Maker</a>: a market maker solved to Nash equilibrium, then attacked by RL agents trying to exploit it.</p>
+        </li>
+        <li>
+          <h3>Heading towards</h3>
+          <p>Where RL meets game theory: several agents, hidden information, and markets, where every decision has someone on the other side of it.</p>
+        </li>
+      </ul>
     </section>
 
     <!-- WORK -->

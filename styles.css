@@ -266,6 +266,43 @@ body::after {
 @media (max-width: 720px) { .section-head { grid-template-columns: 1fr; } }
 
 /* ------------------------------------------------------------------
+   Why RL
+------------------------------------------------------------------- */
+.now-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 1.5rem clamp(2rem, 6vw, 6rem); align-items: start; margin-bottom: 2.5rem;
+}
+.now-grid h2 {
+  font-size: var(--s4); font-variation-settings: "wdth" 85; letter-spacing: -0.025em;
+  background: linear-gradient(100deg, var(--bone) 30%, #ffc0dc 75%, #ffc39a);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.now-big {
+  font-family: var(--display); font-size: var(--s2); line-height: 1.3; letter-spacing: -0.01em; margin: 0;
+}
+.now-list {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+}
+.now-list li {
+  padding: 1.5rem 1.4rem; border-radius: 14px; border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(18 18 29 / 0.82), rgb(18 18 29 / 0.82)) padding-box,
+    var(--grad-soft) border-box;
+  position: relative; overflow: hidden;
+}
+.now-list li::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--grad);
+}
+.now-list h3 { font-size: var(--s1); margin-bottom: 0.6rem; }
+.now-list p { color: var(--mist); margin: 0; }
+.now-list a { color: var(--warm); text-decoration: none; }
+.now-list a:hover { text-decoration: underline; }
+@media (max-width: 860px) {
+  .now-grid, .now-list { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------------
    Projects
 ------------------------------------------------------------------- */
 .projects { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }

@@ -381,7 +381,7 @@
 
     if (coarse) {
       $(".panel-body").textContent =
-        "Every dot is a state. Tap to move the reward. The glow spreading out is value iteration solving for it live, and the bright dots are agents following the greedy policy.";
+        "Every dot is a state. Tap to move the reward. The glow is value iteration running Bellman updates live, and the bright dots are agents following the greedy policy to it.";
     }
 
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; setRunning(visible && !document.hidden); })
