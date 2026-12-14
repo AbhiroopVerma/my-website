@@ -465,97 +465,121 @@
   }
 
   const VIZ = {
-    // Monte Carlo race sims: gap to rival per lap, coloured by outcome.
-    pitwall(canvas) {
-      const rng = makeRng(42);
-      const laps = 57, sims = 70, paths = [];
-      let wins = 0;
-      for (let s = 0; s < sims; s++) {
-        let gap = 0;
-        const myPit = 19 + Math.floor(rng() * 4);
-        const rivalPit = 21 + Math.floor(gauss(rng) * 3);
-        const p = [0];
-        for (let l = 1; l <= laps; l++) {
-          const myAge = l < myPit ? l : l - myPit;
-          const rvAge = l < rivalPit ? l : l - rivalPit;
-          gap += (rvAge - myAge) * 0.045 + gauss(rng) * 0.35;
-          if (l === myPit) gap -= 21 + gauss(rng) * 0.8;
-          if (l === rivalPit) gap += 21 + gauss(rng) * 0.8;
-          p.push(gap);
-        }
-        if (gap > 0) wins++;
-        paths.push(p);
-      }
+    // Exploitability of the average strategy on Kuhn poker, log-log.
+    cfr(canvas) {
+      const curve = (T, a, p, wob) => a * Math.pow(T / 10, -p) * (1 + wob * Math.sin(Math.log(T) * 7.3));
       return (t) => {
         const { ctx, w, h } = sizeCanvas(canvas);
-        const pad = { l: 36, r: 16, t: 34, b: 30 };
-        const X = (l) => pad.l + (l / laps) * (w - pad.l - pad.r);
-        const Y = (g) => pad.t + (1 - (g + 28) / 56) * (h - pad.t - pad.b);
+        const pad = { l: 44, r: 16, t: 40, b: 34 };
+        const lx = (T) => pad.l + (Math.log10(T) - 1) / 3 * (w - pad.l - pad.r);
+        const ly = (e) => pad.t + (Math.log10(0.3) - Math.log10(e)) / (Math.log10(0.3) - Math.log10(5e-5)) * (h - pad.t - pad.b);
         ctx.strokeStyle = "#1f2430"; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(pad.l, Y(0)); ctx.lineTo(w - pad.r, Y(0)); ctx.stroke();
-        const upto = Math.floor(laps * Math.min(1, t));
-        for (const p of paths) {
-          const win = p[laps] > 0;
-          ctx.strokeStyle = win ? "rgba(255,179,71,0.28)" : "rgba(83,97,255,0.32)";
+        for (const e of [1e-1, 1e-2, 1e-3, 1e-4]) {
+          ctx.beginPath(); ctx.moveTo(pad.l, ly(e)); ctx.lineTo(w - pad.r, ly(e)); ctx.stroke();
+          axisLabel(ctx, `10${["⁻¹", "⁻²", "⁻³", "⁻⁴"][Math.round(-Math.log10(e)) - 1]}`, pad.l - 8, ly(e) + 4, "right");
+        }
+        const end = 1 + 3 * Math.min(1, t);
+        const line = (a, p, wob, style, width, dash) => {
+          ctx.setLineDash(dash || []); ctx.strokeStyle = style; ctx.lineWidth = width;
           ctx.beginPath();
-          for (let l = 0; l <= upto; l++) l ? ctx.lineTo(X(l), Y(p[l])) : ctx.moveTo(X(l), Y(p[l]));
-          ctx.stroke();
-        }
-        axisLabel(ctx, w < 460 ? "Gap to rival (s)" : "Gap to rival (s), 70 simulated races", pad.l, 20);
-        axisLabel(ctx, "Lap 57", w - pad.r, h - 10, "right");
-        axisLabel(ctx, "Lap 1", pad.l, h - 10);
+          for (let k = 1; k <= end + 1e-9; k += 0.02) { const T = 10 ** k; const x = lx(T), y = ly(curve(T, a, p, wob)); k === 1 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+          ctx.stroke(); ctx.setLineDash([]);
+        };
+        line(0.08, 0.5, 0, "rgba(141,147,162,0.6)", 1, [4, 4]);
+        line(0.08, 0.514, 0.05, "#5361ff", 2);
+        line(0.08, 0.954, 0.06, "#ffb347", 2);
+        axisLabel(ctx, "Exploitability on Kuhn poker, chips per hand", pad.l, 20);
+        axisLabel(ctx, "10 iterations", pad.l, h - 10);
+        axisLabel(ctx, "10,000", w - pad.r, h - 10, "right");
         if (t >= 1) {
-          ctx.fillStyle = "#ffb347";
-          ctx.font = "600 13px 'Instrument Sans', sans-serif";
-          ctx.textAlign = "right";
-          ctx.fillText(`${w < 460 ? "Wins" : "Undercut wins"} ${Math.round((wins / sims) * 100)}% of sims`, w - pad.r, 20);
+          ctx.font = "600 12px 'Instrument Sans', sans-serif"; ctx.textAlign = "left";
+          const T2 = 10 ** 2.7;
+          ctx.fillStyle = "#ffb347"; ctx.fillText("alternating updates, ends at 1.1×10⁻⁴", pad.l + 8, ly(2.5e-4));
+          ctx.fillStyle = "#8f9aff"; ctx.fillText("simultaneous, ends at 2.3×10⁻³", lx(T2), ly(curve(T2, 0.08, 0.514, 0)) - 14);
         }
+        axisLabel(ctx, "Dashed: the 1/√T bound", w - pad.r, 20, "right");
       };
     },
 
-    // Observed delay risk, then a forecast fan for 3 to 12 hours out.
-    aerocast(canvas) {
-      const rng = makeRng(9);
-      const obs = [];
-      let v = 0.22;
-      for (let i = 0; i <= 24; i++) { v += gauss(rng) * 0.03 + (i > 16 ? 0.012 : 0); obs.push(Math.max(0.05, Math.min(0.9, v))); }
-      const fc = [];
-      let m = obs[obs.length - 1];
-      for (let i = 0; i <= 24; i++) { m += 0.012 * Math.sin(i / 5) + 0.006; fc.push(Math.min(0.92, m)); }
+    // Who leads after the pit cycle, real vs model, by laps between stops.
+    pitwall(canvas) {
+      const buckets = ["1", "2", "3-4", "5-8", "9-20"];
+      const real = [43, 59, 75, 82, 74], model = [51, 67, 73, 78, 72];
       return (t) => {
         const { ctx, w, h } = sizeCanvas(canvas);
-        const pad = { l: 36, r: 16, t: 34, b: 30 };
-        const X = (hr) => pad.l + ((hr + 12) / 24) * (w - pad.l - pad.r);
-        const Y = (p) => pad.t + (1 - p) * (h - pad.t - pad.b);
-        // the 3 to 12h window the model is actually judged on
-        ctx.fillStyle = "rgba(255,179,71,0.05)";
-        ctx.fillRect(X(3), pad.t, X(12) - X(3), h - pad.t - pad.b);
-        ctx.strokeStyle = "#1f2430";
-        ctx.beginPath(); ctx.moveTo(X(0), pad.t); ctx.lineTo(X(0), h - pad.b); ctx.stroke();
-
-        ctx.strokeStyle = "#ece8df"; ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        obs.forEach((p, i) => { const x = X(-12 + i / 2); i ? ctx.lineTo(x, Y(p)) : ctx.moveTo(x, Y(p)); });
-        ctx.stroke();
-
-        const n = Math.floor(24 * Math.min(1, t));
-        for (const [k, a] of [[0.22, 0.12], [0.11, 0.22]]) {
-          ctx.fillStyle = `rgba(83,97,255,${a})`;
-          ctx.beginPath();
-          for (let i = 0; i <= n; i++) ctx.lineTo(X(i / 2), Y(fc[i] + k * Math.sqrt(i / 24)));
-          for (let i = n; i >= 0; i--) ctx.lineTo(X(i / 2), Y(fc[i] - k * Math.sqrt(i / 24)));
-          ctx.closePath(); ctx.fill();
+        const pad = { l: 40, r: 16, t: 48, b: 46 };
+        const ih = h - pad.t - pad.b, gw = (w - pad.l - pad.r) / buckets.length;
+        const Y = (p) => pad.t + (1 - p / 100) * ih;
+        ctx.strokeStyle = "#1f2430"; ctx.lineWidth = 1;
+        for (const p of [0, 50, 100]) {
+          ctx.beginPath(); ctx.moveTo(pad.l, Y(p)); ctx.lineTo(w - pad.r, Y(p)); ctx.stroke();
+          axisLabel(ctx, p + "%", pad.l - 6, Y(p) + 4, "right");
         }
-        ctx.strokeStyle = "#ffb347"; ctx.lineWidth = 2;
-        ctx.beginPath();
-        for (let i = 0; i <= n; i++) i ? ctx.lineTo(X(i / 2), Y(fc[i])) : ctx.moveTo(X(0), Y(fc[0]));
-        ctx.stroke();
+        const k = Math.min(1, t);
+        buckets.forEach((b, i) => {
+          const x0 = pad.l + i * gw, bw = Math.min(26, gw * 0.3);
+          const cx = x0 + gw / 2;
+          ctx.fillStyle = "#ece8df"; ctx.fillRect(cx - bw - 2, Y(real[i] * k), bw, Y(0) - Y(real[i] * k));
+          ctx.fillStyle = "#ffb347"; ctx.fillRect(cx + 2, Y(model[i] * k), bw, Y(0) - Y(model[i] * k));
+          axisLabel(ctx, b, cx, h - 26, "center");
+        });
+        axisLabel(ctx, "laps between the two stops", (pad.l + w - pad.r) / 2, h - 8, "center");
+        axisLabel(ctx, "First stopper ahead after the cycle, 992 real cycles", pad.l, 20);
+        ctx.fillStyle = "#ece8df"; ctx.fillRect(pad.l, 30, 9, 9); axisLabel(ctx, "real", pad.l + 14, 39);
+        ctx.fillStyle = "#ffb347"; ctx.fillRect(pad.l + 52, 30, 9, 9); axisLabel(ctx, "model", pad.l + 66, 39);
+      };
+    },
 
-        axisLabel(ctx, "Severe-delay risk", pad.l, 20);
-        axisLabel(ctx, "now", X(0), h - 10, "center");
-        axisLabel(ctx, "-12h", pad.l, h - 10);
-        axisLabel(ctx, "+12h", w - pad.r, h - 10, "right");
-        axisLabel(ctx, "forecast window", (X(3) + X(12)) / 2, pad.t + 16, "center");
+    // Weighted lateness of each plan in the digital twin.
+    oos(canvas) {
+      const rows = [
+        ["Current plan", 4945, "#8d93a2"],
+        ["Berth + crane optimiser alone", 68807, "#5361ff"],
+        ["Joint planner", 9192, "#8d93a2"],
+        ["Twin-guided search", 4557, "#ffb347"],
+      ];
+      return (t) => {
+        const { ctx, w, h } = sizeCanvas(canvas);
+        const pad = { l: 16, r: 16, t: 46 };
+        const rowH = (h - pad.t - 40) / rows.length;
+        const max = 68807, k = Math.min(1, t);
+        rows.forEach(([name, v, col], i) => {
+          const y = pad.t + i * rowH;
+          axisLabel(ctx, name, pad.l, y + 14);
+          const bw = Math.max(3, (v / max) * (w - pad.l - pad.r - 70) * k);
+          ctx.fillStyle = col; ctx.fillRect(pad.l, y + 22, bw, Math.min(16, rowH * 0.3));
+          ctx.fillStyle = col === "#8d93a2" ? "#ece8df" : col;
+          ctx.font = "600 12px 'Instrument Sans', sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(Math.round(v * k).toLocaleString(), pad.l + bw + 8, y + 34);
+        });
+        axisLabel(ctx, "Weighted lateness in the digital twin, lower is better", pad.l, 20);
+        axisLabel(ctx, "Synthetic port scenario, 20 paired simulations", pad.l, h - 12);
+      };
+    },
+
+    // The risk model's catch rate against picking flights at random.
+    aerocast(canvas) {
+      const groups = [
+        ["Severe delays caught, reviewing the top 20% of flights", [["model", 55, "#ffb347"], ["random pick", 20, "#5361ff"]], (v) => v + "%", 100],
+        ["Precision-recall AUC", [["model", 0.18, "#ffb347"], ["base rate", 0.12, "#5361ff"]], (v) => v.toFixed(2), 0.3],
+      ];
+      return (t) => {
+        const { ctx, w, h } = sizeCanvas(canvas);
+        const pad = 16, k = Math.min(1, t);
+        const gh = (h - 40) / groups.length;
+        groups.forEach(([title, bars, fmt, max], gi) => {
+          const y0 = 24 + gi * gh;
+          axisLabel(ctx, title, pad, y0 + 6);
+          bars.forEach(([lab, v, col], bi) => {
+            const y = y0 + 22 + bi * 34;
+            axisLabel(ctx, lab, pad, y + 13);
+            const x = pad + 84, bw = Math.max(3, (v / max) * (w - x - pad - 50) * k);
+            ctx.fillStyle = col; ctx.fillRect(x, y + 2, bw, 14);
+            ctx.fillStyle = col; ctx.font = "600 12px 'Instrument Sans', sans-serif"; ctx.textAlign = "left";
+            ctx.fillText(fmt(v), x + bw + 8, y + 14);
+          });
+        });
+        axisLabel(ctx, "Leakage-safe, calibrated, tested on unseen 2025 data", pad, h - 12);
       };
     },
 
@@ -694,7 +718,7 @@
   function loop(now) {
     for (const v of live) {
       const t = Math.min(1, (now - v.t0) / 1200);
-      v.render(reduceMotion ? 1 : t, reduceMotion ? 1e5 : now - v.t0);
+      v.render(reduceMotion ? 1 : Math.max(0, t), reduceMotion ? 1e5 : Math.max(0, now - v.t0));
       if (!v.continuous && t >= 1) live.delete(v);
     }
     vizRaf = live.size ? requestAnimationFrame(loop) : 0;
@@ -733,27 +757,243 @@
   });
 
   /* ================================================================
-     Singing card: a voice-like envelope that only moves on hover
+     Singing: a vintage radio mic drawn in 1s and 0s. Digit rain
+     assembles it, and it sends out waves of digits as it "sings".
+     Hover scrambles the digits, click makes it sing louder.
   ================================================================= */
-  const wave = $(".wave");
-  if (wave) {
-    const bars = Array.from({ length: 56 }, () => wave.appendChild(document.createElement("i")));
-    const rest = (i) => 18 + 30 * Math.sin(i * 0.23) ** 2 * Math.sin(i * 0.07 + 0.4) ** 2;
-    bars.forEach((b, i) => b.style.setProperty("--h", rest(i) + "%"));
-    let raf = 0, t0 = 0;
-    const sing = (now) => {
-      const t = (now - t0) / 1000;
-      bars.forEach((b, i) => {
-        const env = Math.sin(Math.PI * ((i / bars.length + t * 0.25) % 1));
-        const h = 10 + 85 * env * (0.55 + 0.45 * Math.abs(Math.sin(t * 9 + i * 0.7)));
-        b.style.setProperty("--h", h.toFixed(1) + "%");
-      });
-      raf = requestAnimationFrame(sing);
-    };
-    const card = wave.closest(".off-item");
-    card.addEventListener("pointerenter", () => { if (reduceMotion) return; t0 = performance.now(); raf = requestAnimationFrame(sing); });
-    card.addEventListener("pointerleave", () => { cancelAnimationFrame(raf); bars.forEach((b, i) => b.style.setProperty("--h", rest(i) + "%")); });
-  }
+  const mic = (() => {
+    const canvas = $("#mic");
+    if (!canvas) return null;
+    const ctx = canvas.getContext("2d");
+    const mask = document.createElement("canvas");
+    const mctx = mask.getContext("2d", { willReadFrequently: true });
+    const CW = 9, CH = 12, ASP = CH / CW;
+    let W = 0, H = 0, cols = 0, rows = 0;
+    let lum, solid, reveal, bits, heads = [], waves = [];
+    let center = { x: 0, y: 0, r: 0 };
+    let env = 0, nextNote = 0, notesLeft = 6;
+    let running = false, visible = false, last = 0, lastDraw = 0;
+    const hover = { c: -99, r: -99, on: false };
+
+    function roundRect(m, x, y, w, h, r) {
+      m.beginPath();
+      m.moveTo(x + r, y); m.arcTo(x + w, y, x + w, y + h, r); m.arcTo(x + w, y + h, x, y + h, r);
+      m.arcTo(x, y + h, x, y, r); m.arcTo(x, y, x + w, y, r); m.closePath();
+    }
+
+    // Draw the mic in grey levels at one pixel per character cell.
+    // Units are square (cell width), so the y axis is squashed by ASP.
+    function buildMask() {
+      mask.width = cols; mask.height = rows;
+      const m = mctx;
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.fillStyle = "#000"; m.fillRect(0, 0, cols, rows);
+      m.setTransform(1, 0, 0, 1 / ASP, 0, 0);
+      const HS = rows * ASP, s = Math.min(cols, HS);
+      const cx = cols / 2;
+      const bw = s * 0.3, bh = s * 0.56, bx = cx - bw / 2, by = HS * 0.08;
+
+      const metal = (x0, x1) => {
+        const g = m.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, "#6a6a6a"); g.addColorStop(0.28, "#ffffff");
+        g.addColorStop(0.6, "#a8a8a8"); g.addColorStop(1, "#3c3c3c");
+        return g;
+      };
+
+      // yoke behind the capsule
+      const yokeR = bw / 2 + s * 0.07, yokeY = by + bh * 0.52;
+      m.strokeStyle = "#9a9a9a"; m.lineWidth = Math.max(2, s * 0.045);
+      m.beginPath(); m.arc(cx, yokeY, yokeR, 0.02 * Math.PI, 0.98 * Math.PI); m.stroke();
+      m.fillStyle = "#d8d8d8";
+      for (const sx of [-1, 1]) { m.beginPath(); m.arc(cx + sx * yokeR, yokeY, s * 0.035, 0, 6.29); m.fill(); }
+
+      // stem and base
+      const stemTop = yokeY + yokeR, baseY = HS * 0.9;
+      m.fillStyle = metal(cx - s * 0.03, cx + s * 0.03);
+      m.fillRect(cx - s * 0.03, stemTop - 1, s * 0.06, baseY - stemTop);
+      m.fillStyle = metal(cx - s * 0.24, cx + s * 0.24);
+      m.beginPath(); m.ellipse(cx, baseY, s * 0.24, s * 0.05, 0, 0, 6.29); m.fill();
+      m.fillStyle = "#555";
+      m.fillRect(cx - s * 0.24, baseY, s * 0.48, s * 0.03);
+
+      // capsule
+      m.fillStyle = metal(bx, bx + bw);
+      roundRect(m, bx, by, bw, bh, bw * 0.48); m.fill();
+      m.save();
+      roundRect(m, bx, by, bw, bh, bw * 0.48); m.clip();
+      // bright centre spine
+      m.fillStyle = "#f2f2f2";
+      m.fillRect(cx - bw * 0.07, by, bw * 0.14, bh);
+      m.restore();
+      // rim
+      m.strokeStyle = "#cfcfcf"; m.lineWidth = 1;
+      roundRect(m, bx, by, bw, bh, bw * 0.48); m.stroke();
+
+      const data = m.getImageData(0, 0, cols, rows).data;
+      lum = new Float32Array(cols * rows);
+      for (let i = 0; i < cols * rows; i++) lum[i] = data[i * 4] / 255;
+      // capsule silhouette, so waves and rain leave the grille gaps dark
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.fillStyle = "#000"; m.fillRect(0, 0, cols, rows);
+      m.setTransform(1, 0, 0, 1 / ASP, 0, 0);
+      m.fillStyle = "#fff";
+      roundRect(m, bx - 0.5, by - 0.5, bw + 1, bh + 1, bw * 0.5); m.fill();
+      const sd = m.getImageData(0, 0, cols, rows).data;
+      solid = new Uint8Array(cols * rows);
+      for (let i = 0; i < cols * rows; i++) solid[i] = sd[i * 4] > 60 ? 1 : 0;
+      // grille ribs: every third row inside the capsule goes dark, except the spine
+      const top = Math.round(by / ASP), bottom = Math.round((by + bh) / ASP);
+      for (let r = top + 2; r < bottom - 1; r += 3)
+        for (let c = 0; c < cols; c++)
+          if (solid[r * cols + c] && Math.abs(c + 0.5 - cx) > bw * 0.08) lum[r * cols + c] = 0;
+      center = { x: cx, y: by + bh * 0.45, r: bw / 2 + 2 };
+    }
+
+    function newHead(c, first) {
+      return {
+        y: first ? -Math.random() * rows * 0.9 - c % 3 : -Math.random() * rows * 1.5,
+        v: 14 + Math.random() * 18,
+        len: 5 + Math.floor(Math.random() * 14),
+      };
+    }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      cols = Math.floor(W / CW); rows = Math.floor(H / CH);
+      buildMask();
+      reveal = new Uint8Array(cols * rows);
+      bits = new Uint8Array(cols * rows).map(() => (Math.random() < 0.5 ? 1 : 0));
+      heads = Array.from({ length: cols }, (_, c) => newHead(c, true));
+      waves = [];
+      if (reduceMotion) {
+        reveal.fill(1);
+        waves = [0, 5, 10].map((d) => ({ r: center.r + 2 + d, a: 0.8 - d * 0.05 }));
+        heads.forEach((hd) => { hd.y = -1e3; });
+        draw();
+      }
+    }
+
+    function sing(now, dt) {
+      if (now >= nextNote) {
+        const a = 0.55 + Math.random() * 0.45;
+        waves.push({ r: center.r, a });
+        env = Math.max(env, a);
+        if (--notesLeft <= 0) { notesLeft = 5 + Math.floor(Math.random() * 6); nextNote = now + 900 + Math.random() * 700; }
+        else nextNote = now + 240 + Math.random() * 380;
+      }
+      env *= Math.exp(-dt / 380);
+      const maxR = Math.hypot(cols, rows * ASP);
+      for (const w of waves) { w.r += dt * 0.016; w.a *= Math.exp(-dt / 1400); }
+      waves = waves.filter((w) => w.r < maxR && w.a > 0.04);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = `600 ${CH - 1}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      ctx.textBaseline = "top";
+      ctx.textAlign = "left";
+      const glow = 0.85 + env * 0.3;
+      for (let c = 0; c < cols; c++) {
+        const hd = heads[c];
+        for (let r = 0; r < rows; r++) {
+          const i = r * cols + c;
+          const d = hd.y - r;
+          const rain = d >= 0 && d < hd.len ? 1 - d / hd.len : 0;
+          if (d >= 0 && d < 1.2) { reveal[i] = 1; bits[i] = Math.random() < 0.5 ? 1 : 0; }
+
+          const dx = c - hover.c, dy = (r - hover.r) * ASP;
+          const near = hover.on ? Math.max(0, 1 - Math.hypot(dx, dy) / 6) : 0;
+          if (near > 0 && Math.random() < 0.5) bits[i] ^= 1;
+
+          const m = lum[i] * reveal[i];
+          const ch = bits[i] ? "1" : "0";
+          const x = c * CW, y = r * CH;
+
+          if (m > 0.1) {
+            // chrome: grey to white, warming slightly on loud notes and under the cursor
+            const v = Math.min(1, m * glow + near * 0.5);
+            const g = Math.round(110 + 145 * v);
+            ctx.globalAlpha = 0.3 + 0.7 * v;
+            ctx.fillStyle = near > 0.2 || (env > 0.7 && v > 0.9) ? "#fff0d6" : `rgb(${g},${g - 4},${g - 14})`;
+            ctx.fillText(ch, x, y);
+            continue;
+          }
+          if (solid[i]) continue;
+
+          // waves of digits, left and right of the capsule
+          let wv = 0;
+          if (waves.length && lum[i] < 0.05) {
+            const wx = c + 0.5 - center.x, wy = (r + 0.5) * ASP - center.y;
+            if (Math.abs(wy) < Math.abs(wx) * 0.95) {
+              const dist = Math.hypot(wx, wy);
+              for (const w of waves) {
+                const e = 1 - Math.abs(dist - w.r) / 0.9;
+                if (e > 0) wv = Math.max(wv, e * w.a * Math.max(0, 1 - (dist - center.r) / (cols * 0.6)));
+              }
+            }
+          }
+          if (wv > 0.06) {
+            ctx.globalAlpha = Math.min(1, wv + near * 0.4);
+            ctx.fillStyle = "#ffb347";
+            ctx.fillText(ch, x, y);
+          } else if (rain > 0 || near > 0) {
+            const head = d >= 0 && d < 1;
+            ctx.globalAlpha = head ? 0.9 : Math.max(rain * 0.4, near * 0.6);
+            ctx.fillStyle = head ? "#ece8df" : "#5361ff";
+            ctx.fillText(ch, x, y);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(64, now - last); last = now;
+      for (let c = 0; c < cols; c++) {
+        const hd = heads[c];
+        hd.y += hd.v * dt / 1000;
+        if (hd.y - hd.len > rows) heads[c] = newHead(c, false);
+      }
+      for (let k = 0; k < 6; k++) { const i = Math.floor(Math.random() * bits.length); bits[i] ^= 1; }
+      sing(now, dt);
+      if (now - lastDraw > 28) { draw(); lastDraw = now; }
+      requestAnimationFrame(frame);
+    }
+
+    function setRunning(on) {
+      if (reduceMotion) return;
+      if (on && !running) { running = true; last = lastDraw = performance.now(); nextNote = last + 1200; requestAnimationFrame(frame); }
+      if (!on) running = false;
+    }
+
+    if (coarse) { const hint = $(".sing-hint"); if (hint) hint.textContent = "The mic is drawn in ones and zeros. Tap it to make it sing louder."; }
+    else { const hint = $(".sing-hint"); if (hint) hint.textContent = "The mic is drawn in ones and zeros. Hover to scramble it, click to make it sing louder."; }
+    canvas.addEventListener("pointermove", (e) => {
+      const r = canvas.getBoundingClientRect();
+      hover.c = (e.clientX - r.left) / CW; hover.r = (e.clientY - r.top) / CH; hover.on = true;
+      if (reduceMotion) draw();
+    });
+    canvas.addEventListener("pointerleave", () => { hover.on = false; if (reduceMotion) draw(); });
+    canvas.addEventListener("click", () => {
+      if (reduceMotion) return;
+      waves.push({ r: center.r, a: 1 }, { r: center.r - 2.5, a: 1 });
+      env = 1;
+    });
+
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; setRunning(visible && !document.hidden); })
+      .observe(canvas);
+    document.addEventListener("visibilitychange", () => setRunning(visible && !document.hidden));
+    let rt;
+    window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 150); });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(resize);
+    resize();
+    return { resize };
+  })();
 
   /* ================================================================
      Email copy + keyboard shortcuts
@@ -781,5 +1021,6 @@
     else if (k === "l") window.open("https://www.linkedin.com/in/abhiroopverma", "_blank", "noopener");
     else if (k === "e") { $("#contact").scrollIntoView(); copyEmail(); }
     else if (k === "w") field.clearWalls();
+    else if (k === "r") window.open("assets/Abhiroop_Verma_Resume.pdf", "_blank", "noopener");
   });
 })();

@@ -18,8 +18,7 @@ Run locally: `python3 -m http.server` in this folder, then open http://localhost
 Search `PLACEHOLDER` in `index.html`:
 
 - Photo for the About section (`assets/me.jpg`)
-- CV PDF (`assets/Abhiroop_Verma_CV.pdf`)
-- Repo / demo links for Pitwall, AeroCast, GPT-2 and Cliffhanger
+- GPT-2 repo link, Cliffhanger demo video
 - A singing recording link
 - Gym / running detail
 - Social preview image (`assets/og.png`, 1200x630)
