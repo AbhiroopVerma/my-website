@@ -296,8 +296,12 @@ body::after {
 }
 .now-list h3 { font-size: var(--s1); margin-bottom: 0.6rem; }
 .now-list p { color: var(--mist); margin: 0; }
-.now-list a { color: var(--warm); text-decoration: none; }
-.now-list a:hover { text-decoration: underline; }
+.now-list a {
+  color: var(--warm); text-decoration: none;
+  background: var(--grad) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.35s var(--ease), color 0.25s;
+}
+.now-list a:hover, .now-list a:focus-visible { background-size: 100% 1px; color: var(--pink); }
 @media (max-width: 860px) {
   .now-grid, .now-list { grid-template-columns: 1fr; }
 }
@@ -371,13 +375,7 @@ body::after {
   font-size: var(--s-1); padding: 0.2rem 0.7rem;
   border: 1px solid var(--line); border-radius: 999px; color: var(--mist);
 }
-.p-links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; }
-.p-links a {
-  color: var(--warm); text-decoration: none;
-  background: linear-gradient(var(--warm), var(--warm)) 0 100% / 0 1px no-repeat;
-  transition: background-size 0.35s var(--ease);
-}
-.p-links a:hover { background-size: 100% 1px; }
+.p-links { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.4rem; }
 
 .soon { color: var(--mist); font-style: italic; font-size: var(--s-1); }
 
@@ -487,8 +485,15 @@ body::after {
 .also h3 { font-size: var(--s1); margin-bottom: 1rem; }
 .also ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; }
 .also li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 0.2rem 1.5rem; }
-.also a { color: var(--bone); text-decoration-color: var(--line); text-underline-offset: 4px; }
-.also a:hover { color: var(--warm); text-decoration-color: var(--warm); }
+.also a { color: var(--bone); text-decoration: none; display: inline-flex; align-items: baseline; gap: 0.35rem; justify-self: start; }
+.also a > span {
+  background: linear-gradient(var(--line), var(--line)) 0 100% / 100% 1px no-repeat,
+              var(--grad) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.4s var(--ease), color 0.25s;
+}
+.also a i { font-style: normal; color: var(--mist); transition: transform 0.3s var(--ease), color 0.25s; }
+.also a:hover > span, .also a:focus-visible > span { color: var(--warm); background-size: 100% 1px, 100% 1px; }
+.also a:hover i, .also a:focus-visible i { color: var(--pink); transform: translate(3px, -3px); }
 .also span { color: var(--mist); }
 @media (max-width: 720px) { .also li { grid-template-columns: 1fr; } }
 
@@ -522,15 +527,7 @@ body::after {
 .email.is-copied .email-hint { color: var(--warm); }
 .socials, .docs { list-style: none; display: flex; flex-wrap: wrap; gap: 0.6rem; padding: 0; margin: 0; }
 .docs { margin-top: 0.6rem; }
-.docs a { color: #fff; border-color: transparent !important; background: var(--grad); box-shadow: 0 10px 30px -10px rgb(255 79 163 / 0.6); }
-.socials a, .docs a, .socials .soon {
-  display: inline-block; padding: 0.55rem 1.1rem;
-  border: 1px solid var(--line); border-radius: 999px; text-decoration: none;
-  transition: border-color 0.25s, background-color 0.25s, color 0.25s;
-}
-.socials a:hover { border-color: var(--pink); color: var(--pink); }
-.docs a:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.socials .soon { border-style: dashed; }
+.socials .soon { display: inline-block; padding: 0.55rem 1.1rem; border: 1px dashed var(--line); border-radius: 999px; }
 
 .footer {
   max-width: var(--max); margin: 0 auto; padding: 1.5rem var(--gutter) 2.5rem;
@@ -545,10 +542,102 @@ kbd {
 @media (hover: none) { .keys { display: none; } }
 
 /* ------------------------------------------------------------------
+   Buttons
+   Two kinds: .btn-live (gradient, for demos and downloads) and
+   .btn-ghost (glass, for repos and socials). Both get a light sweep,
+   a cursor-following glow (--mx/--my set in main.js), a slight
+   magnetic pull (--tx/--ty) and a ripple on click.
+------------------------------------------------------------------- */
+.btn {
+  --mx: 50%; --my: 50%; --tx: 0px; --ty: 0px;
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; gap: 0.55rem;
+  padding: 0.62rem 1.15rem; border-radius: 999px;
+  font-size: var(--s-1); font-weight: 600; letter-spacing: 0.01em; line-height: 1.2;
+  text-decoration: none; color: var(--bone);
+  transform: translate(var(--tx), var(--ty));
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), color 0.25s, background 0.35s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn > * { position: relative; z-index: 2; }
+.btn-ic { width: 1.05em; height: 1.05em; flex: none; transition: transform 0.35s var(--ease); }
+
+/* cursor glow */
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120px circle at var(--mx) var(--my), rgb(255 255 255 / 0.22), transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+}
+/* light sweep */
+.btn::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 45%; z-index: 1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: skewX(-20deg) translateX(0); opacity: 0;
+}
+.btn:hover::before, .btn:focus-visible::before { opacity: 1; }
+.btn:hover::after, .btn:focus-visible::after { animation: sweep 0.8s var(--ease); }
+@keyframes sweep { 0% { opacity: 1; transform: skewX(-20deg) translateX(0); } 100% { opacity: 0; transform: skewX(-20deg) translateX(420%); } }
+.btn:active { transform: translate(var(--tx), var(--ty)) scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+
+.btn-live {
+  color: #fff;
+  background: linear-gradient(100deg, var(--pink), var(--warm), var(--pink)) 0 0 / 200% 100%;
+  box-shadow: 0 10px 30px -10px rgb(255 79 163 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+.btn-live:hover, .btn-live:focus-visible {
+  background-position: 100% 0;
+  box-shadow: 0 16px 40px -10px rgb(255 79 163 / 0.8), 0 0 0 4px rgb(255 79 163 / 0.15), inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+.btn-live:hover .btn-ic, .btn-live:focus-visible .btn-ic { transform: translate(2px, -2px) rotate(-8deg); }
+
+.btn-ghost {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgb(18 18 29 / 0.85), rgb(18 18 29 / 0.85)) padding-box,
+    linear-gradient(var(--line), var(--line)) border-box;
+}
+.btn-ghost:hover, .btn-ghost:focus-visible {
+  color: #fff;
+  background:
+    linear-gradient(rgb(26 20 36 / 0.9), rgb(26 20 36 / 0.9)) padding-box,
+    linear-gradient(100deg, var(--pink), var(--warm), var(--cold)) border-box;
+  box-shadow: 0 12px 34px -14px rgb(255 79 163 / 0.6);
+}
+.btn-ghost:hover .btn-ic, .btn-ghost:focus-visible .btn-ic { transform: rotate(-12deg) scale(1.15); color: var(--pink); }
+
+/* pulsing "live" dot */
+.live-dot {
+  width: 0.5rem; height: 0.5rem; border-radius: 50%; flex: none;
+  background: #fff; box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7);
+  animation: live 1.8s ease-out infinite;
+}
+@keyframes live { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7); } 70%, 100% { box-shadow: 0 0 0 0.5rem rgb(255 255 255 / 0); } }
+
+/* click ripple */
+.btn .ripple {
+  position: absolute; z-index: 1; border-radius: 50%; pointer-events: none;
+  width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  background: rgb(255 255 255 / 0.45);
+  animation: ripple 0.6s ease-out forwards;
+}
+@keyframes ripple { to { transform: scale(30); opacity: 0; } }
+
+/* nav links: gradient underline that grows from the centre */
+.nav nav a { position: relative; }
+.nav nav a::after {
+  content: ""; position: absolute; left: 50%; right: 50%; bottom: -4px; height: 2px; border-radius: 2px;
+  background: var(--grad); transition: left 0.3s var(--ease), right 0.3s var(--ease);
+}
+.nav nav a:hover::after, .nav nav a.is-active::after { left: 0; right: 0; }
+
+/* ------------------------------------------------------------------
    Reduced motion
 ------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .hero-name .word { transform: none; }
   .hero-lede, .hero-panel { opacity: 1; }
+  .btn { transform: none !important; }
+  .btn::after, .btn .ripple, .live-dot { display: none; }
 }
