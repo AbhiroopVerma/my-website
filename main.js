@@ -583,6 +583,113 @@
       };
     },
 
+    // A thief walks its learned route past a rotating searchlight. Shading is the value of each tile.
+    heist(canvas) {
+      const MAP = [
+        "###############",
+        "#S....#.......#",
+        "#..C..#...$...#",
+        "#.....#.......#",
+        "#..C......C...#",
+        "#.....K.......#",
+        "#..C......C...#",
+        "#.....#.......#",
+        "#.....#.......#",
+        "#E....#.......#",
+        "###############",
+      ];
+      const R = MAP.length, C = MAP[0].length;
+      const find = (ch) => { for (let y = 0; y < R; y++) { const x = MAP[y].indexOf(ch); if (x >= 0) return [x, y]; } };
+      const S = find("S"), G = find("$"), E = find("E"), K = find("K");
+      const solid = (x, y) => MAP[y][x] === "#" || MAP[y][x] === "C" || MAP[y][x] === "K";
+      const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      function dist(goal) {
+        const d = MAP.map((row) => Array(row.length).fill(Infinity));
+        const q = [goal]; d[goal[1]][goal[0]] = 0;
+        while (q.length) {
+          const [x, y] = q.shift();
+          for (const [dx, dy] of DIRS) {
+            const nx = x + dx, ny = y + dy;
+            if (!solid(nx, ny) && d[ny][nx] === Infinity) { d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); }
+          }
+        }
+        return d;
+      }
+      const toGold = dist(G), toExit = dist(E);
+      const STEP = 240, SPIN = (2 * Math.PI) / 20, HALF = 0.42, REACH = 5.2;
+      const ang = (k) => k * SPIN;
+      function lit(x, y, k) {
+        const dx = x - K[0], dy = y - K[1], r = Math.hypot(dx, dy);
+        if (r < 0.5 || r > REACH) return false;
+        let da = Math.atan2(dy, dx) - ang(k);
+        da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (Math.abs(da) > HALF) return false;
+        for (let s = 0.5; s < r; s += 0.25) {
+          const px = Math.round(K[0] + (dx * s) / r), py = Math.round(K[1] + (dy * s) / r);
+          if ((px !== x || py !== y) && solid(px, py) && !(px === K[0] && py === K[1])) return false;
+        }
+        return true;
+      }
+      let st, simK, lastNow = -1;
+      const reset = () => { st = { x: S[0], y: S[1], gold: false, done: 0 }; simK = 0; };
+      reset();
+      function advance() {
+        const k = simK + 1;
+        if (st.done) { if (++st.done > 8) st = { x: S[0], y: S[1], gold: false, done: 0 }; simK = k; return; }
+        const d = st.gold ? toExit : toGold;
+        const opts = DIRS.map(([dx, dy]) => [st.x + dx, st.y + dy]).filter(([x, y]) => !solid(x, y));
+        opts.sort((a, b) => d[a[1]][a[0]] - d[b[1]][b[0]]);
+        let move = opts.find(([x, y]) => d[y][x] < d[st.y][st.x] && !lit(x, y, k));
+        if (!move && !lit(st.x, st.y, k)) move = [st.x, st.y];
+        if (!move) move = opts.find(([x, y]) => !lit(x, y, k)) || [st.x, st.y];
+        st.x = move[0]; st.y = move[1];
+        if (st.x === G[0] && st.y === G[1]) st.gold = true;
+        if (st.gold && st.x === E[0] && st.y === E[1]) st.done = 1;
+        simK = k;
+      }
+      return (t, now = 0) => {
+        if (now < lastNow) reset();
+        lastNow = now;
+        const target = Math.floor(now / STEP);
+        while (simK < target) advance();
+        const { ctx, w, h } = sizeCanvas(canvas);
+        const cell = Math.floor(Math.min((w - 32) / C, (h - 72) / R));
+        const ox = Math.round((w - cell * C) / 2), oy = 38;
+        const d = st.gold ? toExit : toGold;
+        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+          const ch = MAP[y][x], px = ox + x * cell, py = oy + y * cell;
+          if (ch === "#") { ctx.fillStyle = "#161a24"; ctx.fillRect(px, py, cell, cell); continue; }
+          const v = isFinite(d[y][x]) ? Math.pow(0.9, d[y][x]) : 0;
+          ctx.fillStyle = LUT[Math.round(v * 63 * Math.min(1, t))];
+          ctx.globalAlpha = 0.55;
+          ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
+          ctx.globalAlpha = 1;
+          if (ch === "C") { ctx.fillStyle = "#2a3040"; ctx.beginPath(); ctx.arc(px + cell / 2, py + cell / 2, cell * 0.36, 0, 6.28); ctx.fill(); }
+        }
+        // searchlight cone, eased between ticks
+        const f = Math.min(1, ((now % STEP) / STEP) * 3), a = ang(simK) - SPIN * (1 - f * f * (3 - 2 * f));
+        const kx = ox + (K[0] + 0.5) * cell, ky = oy + (K[1] + 0.5) * cell;
+        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+          if (lit(x, y, simK)) { ctx.fillStyle = "rgba(255,79,90,0.28)"; ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2); }
+        }
+        const grad = ctx.createRadialGradient(kx, ky, 0, kx, ky, REACH * cell);
+        grad.addColorStop(0, "rgba(255,79,90,0.45)"); grad.addColorStop(1, "rgba(255,79,90,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.moveTo(kx, ky); ctx.arc(kx, ky, REACH * cell, a - HALF, a + HALF); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#ff4f5a"; ctx.beginPath(); ctx.arc(kx, ky, cell * 0.3, 0, 6.28); ctx.fill();
+        // gold and hatch
+        if (!st.gold) { ctx.fillStyle = "#ffc94d"; ctx.fillRect(ox + (G[0] + 0.28) * cell, oy + (G[1] + 0.28) * cell, cell * 0.44, cell * 0.44); }
+        ctx.strokeStyle = "#ece8df"; ctx.lineWidth = 1.5;
+        ctx.strokeRect(ox + (E[0] + 0.2) * cell, oy + (E[1] + 0.2) * cell, cell * 0.6, cell * 0.6);
+        // thief
+        const tx = ox + (st.x + 0.5) * cell, ty = oy + (st.y + 0.5) * cell;
+        ctx.fillStyle = "#ff8a3d"; ctx.beginPath(); ctx.arc(tx, ty, cell * 0.3, 0, 6.28); ctx.fill();
+        if (st.gold) { ctx.fillStyle = "#ffc94d"; ctx.beginPath(); ctx.arc(tx + cell * 0.22, ty - cell * 0.22, cell * 0.11, 0, 6.28); ctx.fill(); }
+        axisLabel(ctx, st.done ? "Escaped. Never touched the light." : st.gold ? "Got the gold. Now out through the hatch." : "Shading = value of each tile. It waits for the light to pass.", ox, 22);
+        axisLabel(ctx, "Learned from +10 for escaping and −10 for getting caught", ox, oy + R * cell + 22);
+      };
+    },
+
     // Causal attention pattern. Hover a row to read it.
     gpt(canvas) {
       const toks = ["The", " model", " learns", " which", " words", " matter", " to", " the", " next", " one"];
@@ -741,7 +848,7 @@
       body.classList.remove("is-opening"); void body.offsetWidth; body.classList.add("is-opening");
       let v = vizzes.get(li);
       if (!v) {
-        v = { render: VIZ[kind](canvas), continuous: kind === "dna" || kind === "cliff" };
+        v = { render: VIZ[kind](canvas), continuous: kind === "dna" || kind === "cliff" || kind === "heist" };
         vizzes.set(li, v);
       }
       v.t0 = performance.now();

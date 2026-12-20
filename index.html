@@ -88,7 +88,7 @@
         </li>
         <li>
           <h3>Building</h3>
-          <p><a href="#work">CFR Market Maker</a>: a market maker solved to Nash equilibrium, then attacked by RL agents trying to exploit it.</p>
+          <p><a href="#work">CFR Market Maker</a>: a market maker solved to Nash equilibrium, then attacked by RL agents trying to exploit it. And <a href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener">Midnight Heist</a>: an RL thief you can play against in your browser.</p>
         </li>
         <li>
           <h3>Heading towards</h3>
@@ -132,6 +132,41 @@
               </p>
               <ul class="tags" role="list"><li>Game theory</li><li>CFR</li><li>Market microstructure</li><li>NumPy</li></ul>
               <p class="p-links"><a href="https://github.com/AbhiroopVerma/CFR-Market-Maker" target="_blank" rel="noopener">View on GitHub</a></p>
+            </div>
+          </div>
+        </li>
+
+        <li class="project" data-viz="heist">
+          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-heist">
+            <span class="p-name">Midnight Heist</span>
+            <span class="p-line">An RL thief you can play against</span>
+            <span class="p-year">2026</span>
+            <span class="p-toggle" aria-hidden="true"></span>
+          </button>
+          <div class="project-body" id="p-heist" hidden>
+            <canvas class="viz" aria-hidden="true"></canvas>
+            <div class="p-text">
+              <p>
+                A thief has to cross a guarded hall, slip past a rotating searchlight, grab the
+                gold and climb out the hatch without ever stepping into the light. Nobody tells
+                it how: it learns from +10 for escaping and −10 for getting caught. I built it
+                from scratch in NumPy and Pygame while working through Sutton &amp; Barto, and it
+                runs in your browser, compiled to WebAssembly.
+              </p>
+              <p>
+                It grew in phases. Tabular Q-learning, SARSA and Dyna-Q on three museums, with
+                Cliff Walking reproduced along the way. Then the guard gets a brain too, and a
+                thief-vs-guard arms race where training against the whole league cuts the
+                cycling to a third. Then the Q-table is swapped for 14 features: the Grand
+                Museum, which a table never solves, falls in about 500 nights, and the weights
+                rob museums they've never seen. Last, you play against it, and it grades every
+                move you make with its own Q-values, chess.com style.
+              </p>
+              <ul class="tags" role="list"><li>Q-learning</li><li>Multi-agent RL</li><li>Function approximation</li><li>Pygame</li></ul>
+              <p class="p-links">
+                <a href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener">Play it in your browser</a>
+                <a href="https://github.com/AbhiroopVerma/Midnight-Heist" target="_blank" rel="noopener">View on GitHub</a>
+              </p>
             </div>
           </div>
         </li>
