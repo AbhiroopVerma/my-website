@@ -1258,6 +1258,35 @@
   }
   emailBtn.addEventListener("click", copyEmail);
 
+  // Buttons: cursor glow, a small magnetic pull, and a ripple on click
+  const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  document.querySelectorAll(".btn").forEach((btn) => {
+    btn.addEventListener("pointermove", (e) => {
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      btn.style.setProperty("--mx", x + "px");
+      btn.style.setProperty("--my", y + "px");
+      if (finePointer && !reduceMotion) {
+        btn.style.setProperty("--tx", ((x / r.width - 0.5) * 8).toFixed(2) + "px");
+        btn.style.setProperty("--ty", ((y / r.height - 0.5) * 6).toFixed(2) + "px");
+      }
+    });
+    btn.addEventListener("pointerleave", () => {
+      btn.style.setProperty("--tx", "0px");
+      btn.style.setProperty("--ty", "0px");
+    });
+    btn.addEventListener("pointerdown", (e) => {
+      if (reduceMotion) return;
+      const r = btn.getBoundingClientRect();
+      const dot = document.createElement("span");
+      dot.className = "ripple";
+      dot.style.left = e.clientX - r.left + "px";
+      dot.style.top = e.clientY - r.top + "px";
+      btn.appendChild(dot);
+      dot.addEventListener("animationend", () => dot.remove());
+    });
+  });
+
   window.addEventListener("keydown", (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.target.closest("input, textarea, [contenteditable]")) return;
