@@ -5,11 +5,16 @@ Personal site of Abhiroop Verma. Plain HTML, CSS and JS. No build step, hosted o
 ```
 index.html     all the content
 styles.css     design tokens at the top, then one block per section
-main.js        hero value-iteration field, project visuals, small interactions
+main.js        hero value-iteration field, Just for fun canvases, small interactions
+projects.js    the playable canvas on each project card, one block per project
 404.html       not-found page
 CNAME          custom domain for GitHub Pages
 assets/        favicon (put your photo / CV / og image here)
                turn-image.bin is assets/demo.bin from the Turn-Image repo
+               aerocast-flights.json is 40 rounds of 10 real flights from the AeroCast test set (2 late),
+               scored by the repo's pipeline run offline, so with its synthetic wind direction
+               gpt2-next-words.json is the top 3 next tokens, odds and attention from GPT-2 124M
+               for 3 openings, 8 tokens deep (layout described in projects.js)
                midnight-heist.bin is the trained gallery thief from the Midnight-Heist repo
                (layout described above the Midnight Heist block in main.js)
 ```
