@@ -354,6 +354,51 @@
       </div>
     </section>
 
+    <!-- JUST FOR FUN -->
+    <section class="section fun" id="fun" aria-labelledby="fun-title">
+      <div class="section-head">
+        <h2 id="fun-title">Just for fun</h2>
+        <p>No equilibrium, no forecast. Just a Van Gogh that wants to be a cat.</p>
+      </div>
+      <div class="fun-card">
+        <div class="turn" id="turn">
+          <canvas id="turn-canvas" role="img" aria-label="The Starry Night, drawn with 16,384 loose pixels"></canvas>
+          <div class="turn-bar">
+            <div class="turn-modes" role="group" aria-label="Arrange the pixels">
+              <button type="button" data-mode="painting" aria-pressed="true">Painting</button>
+              <button type="button" data-mode="cat" aria-pressed="false">Cat</button>
+              <button type="button" data-mode="sorted" aria-pressed="false">Dark to light</button>
+            </div>
+            <p class="turn-note" id="turn-note" role="status">16,384 pixels, minding their own business.</p>
+          </div>
+        </div>
+        <div class="fun-text">
+          <h3>Turn-Image</h3>
+          <p>
+            Give it two pictures. It takes every pixel of the first one and finds it a new
+            place, until all of them together look like the second. Nothing gets recoloured,
+            added or thrown away. They only move.
+          </p>
+          <p>
+            The hard part is who goes where: the number of possible arrangements has more than
+            61,000 digits. So it picks two pixels, swaps them if that helps, and tries that over
+            200 million times in a few seconds, in Rust compiled to WebAssembly. Then they
+            all walk over like a crowd crossing a square.
+          </p>
+          <p class="fun-credit">
+            The idea and the algorithm come from <a href="https://github.com/Spu7Nix/obamify" target="_blank" rel="noopener">obamify by Spu7Nix</a>,
+            which turns anything into Obama. I rebuilt it for the web so you choose both pictures.
+          </p>
+          <ul class="tags" role="list"><li>Rust</li><li>WebAssembly</li><li>WebGL</li><li>Optimisation</li></ul>
+          <p class="p-links">
+            <a class="btn btn-live" href="https://turn-image.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Turn your own picture</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://turn-image.abhiroopverma.com/how-it-works.html" target="_blank" rel="noopener"><span class="btn-label">How it works</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Turn-Image" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT -->
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="about-grid">

@@ -864,6 +864,181 @@
   });
 
   /* ================================================================
+     Turn-Image: the 16,384 pixels of The Starry Night, which can also
+     stand as a cat or line up from dark to light. The places come from
+     a finished run of the real app (assets/turn-image.bin: a uint16
+     source pixel per target place, then the source's RGB bytes). The
+     walk here is a light stand-in for the app's crowd simulation.
+     Hover shoves the pixels, click sends them to the other picture.
+  ================================================================= */
+  (() => {
+    const canvas = $("#turn-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const note = $("#turn-note");
+    const buttons = $$(".turn-modes button");
+    const SIDE = 128, N = SIDE * SIDE, WALK = 3400, SPREAD = 0.3, REACH = 11;
+    const TEXT = {
+      painting: ["The Starry Night, drawn with 16,384 loose pixels", "16,384 pixels, minding their own business."],
+      cat: ["A cat made from the pixels of The Starry Night", "Same 16,384 pixels, now a cat. Not one was recoloured."],
+      sorted: ["The same pixels sorted from dark to light", "Sort the painting or sort the cat, you get exactly this. Same pixels, new order."],
+    };
+    const homes = {};                      // mode -> x, y of every pixel, in cells
+    const from = new Float32Array(N * 2), pos = new Float32Array(N * 2);
+    const push = new Float32Array(N * 2), vel = new Float32Array(N * 2);
+    const bend = new Float32Array(N), delay = new Float32Array(N);
+    const colour = new Uint32Array(N);
+    let mode = "painting", t0 = -1e9, cell = 0, size = 0, img, buf;
+    let loaded = false, running = false, visible = false, greeted = false, last = 0;
+    const hover = { x: 0, y: 0, on: false };
+
+    function unpack(buffer) {
+      const places = new Uint16Array(buffer, 0, N), rgb = new Uint8Array(buffer, N * 2, N * 3);
+      const at = (order) => {
+        const out = new Float32Array(N * 2);
+        for (let k = 0; k < N; k++) { out[order[k] * 2] = k % SIDE; out[order[k] * 2 + 1] = (k / SIDE) | 0; }
+        return out;
+      };
+      const order = Array.from({ length: N }, (_, i) => i);
+      const light = (i) => rgb[i * 3] * 0.3 + rgb[i * 3 + 1] * 0.59 + rgb[i * 3 + 2] * 0.11;
+      homes.painting = at(order);
+      homes.cat = at(places);
+      homes.sorted = at(order.sort((a, b) => light(a) - light(b) || a - b));
+      const bytes = new Uint8Array(colour.buffer);
+      for (let i = 0; i < N; i++) {
+        bytes.set([rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2], 255], i * 4);
+        // neighbours leave together and curve the same way, so the crowd flows
+        const x = i % SIDE, y = (i / SIDE) | 0;
+        bend[i] = 0.34 * Math.sin(x * 0.055 + 1) * Math.cos(y * 0.06);
+        delay[i] = SPREAD * (0.5 + 0.4 * Math.sin(x * 0.07 + y * 0.04) + 0.1 * Math.random());
+      }
+      pos.set(homes[mode]); from.set(pos);
+      loaded = true;
+    }
+
+    function resize() {
+      const w = canvas.getBoundingClientRect().width;
+      const c = Math.max(3, Math.min(8, Math.round((w * DPR) / SIDE)));
+      if (!w || c === cell) return;
+      cell = c; size = SIDE * cell;
+      canvas.width = canvas.height = size;
+      img = ctx.createImageData(size, size);
+      buf = new Uint32Array(img.data.buffer);
+    }
+
+    const walking = (now) => now - t0 < WALK;
+
+    function place(now) {
+      const home = homes[mode], t = Math.min(1, (now - t0) / WALK);
+      for (let i = 0; i < N; i++) {
+        const a = i * 2, b = a + 1;
+        let k = Math.max(0, Math.min(1, (t - delay[i]) / (1 - SPREAD)));
+        k = k * k * k * (k * (k * 6 - 15) + 10);
+        const dx = home[a] - from[a], dy = home[b] - from[b], s = Math.sin(Math.PI * k) * bend[i];
+        pos[a] = from[a] + dx * k - dy * s;
+        pos[b] = from[b] + dy * k + dx * s;
+      }
+    }
+
+    // The cursor pushes, a spring brings everyone back. True while anything still moves.
+    function shove(dt) {
+      const f = dt / 16.7, drag = Math.pow(0.86, f);
+      let moving = false;
+      for (let a = 0; a < N * 2; a += 2) {
+        if (hover.on) {
+          const dx = pos[a] + push[a] - hover.x, dy = pos[a + 1] + push[a + 1] - hover.y;
+          const d = Math.hypot(dx, dy);
+          if (d < REACH) {
+            const g = ((1 - d / REACH) * 0.9 * f) / (d || 1);
+            vel[a] += dx * g; vel[a + 1] += dy * g;
+          }
+        }
+        if (!vel[a] && !vel[a + 1] && !push[a] && !push[a + 1]) continue;
+        for (let b = a; b < a + 2; b++) {
+          vel[b] = (vel[b] - push[b] * 0.045 * f) * drag;
+          push[b] += vel[b] * f;
+        }
+        if (Math.abs(push[a]) + Math.abs(push[a + 1]) + Math.abs(vel[a]) + Math.abs(vel[a + 1]) < 0.04)
+          push[a] = push[a + 1] = vel[a] = vel[a + 1] = 0;
+        else moving = true;
+      }
+      return moving;
+    }
+
+    function draw() {
+      if (!cell) return;
+      buf.fill(0);
+      const max = size - cell;
+      for (let i = 0; i < N; i++) {
+        const x = Math.max(0, Math.min(max, Math.round((pos[i * 2] + push[i * 2]) * cell)));
+        const y = Math.max(0, Math.min(max, Math.round((pos[i * 2 + 1] + push[i * 2 + 1]) * cell)));
+        for (let r = 0, o = y * size + x; r < cell; r++, o += size) buf.fill(colour[i], o, o + cell);
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const dt = Math.min(34, now - last); last = now;
+      place(now);
+      const moving = shove(dt);
+      draw();
+      if (walking(now) || moving || hover.on) requestAnimationFrame(frame);
+      else running = false;
+    }
+    function wake() {
+      if (reduceMotion || running || !loaded || !visible || document.hidden) return;
+      running = true; last = performance.now(); requestAnimationFrame(frame);
+    }
+
+    function show(next) {
+      greeted = true;
+      if (!loaded || next === mode) return;
+      from.set(pos);
+      mode = next;
+      t0 = reduceMotion ? -1e9 : performance.now();
+      canvas.setAttribute("aria-label", TEXT[mode][0]);
+      note.textContent = TEXT[mode][1];
+      buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+      if (reduceMotion) { place(performance.now()); draw(); } else wake();
+    }
+
+    buttons.forEach((b) => b.addEventListener("click", () => show(b.dataset.mode)));
+    canvas.addEventListener("click", () => show(mode === "cat" ? "painting" : "cat"));
+    canvas.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = canvas.getBoundingClientRect();
+      hover.x = ((e.clientX - r.left) / r.width) * SIDE; hover.y = ((e.clientY - r.top) / r.height) * SIDE;
+      hover.on = true; wake();
+    });
+    canvas.addEventListener("pointerleave", () => { hover.on = false; });
+
+    // Fetch when the card is close, then turn into the cat once it is properly on screen.
+    const near = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      near.disconnect();
+      fetch("assets/turn-image.bin")
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((b) => { unpack(b); resize(); draw(); greet(); wake(); })
+        .catch(() => { $("#turn").hidden = true; $(".fun-card").classList.add("no-canvas"); });
+    }, { rootMargin: "600px" });
+    near.observe(canvas);
+
+    let centred = false;
+    function greet() {
+      if (!centred || !loaded || greeted || reduceMotion) return;
+      greeted = true;
+      setTimeout(() => { if (mode === "painting") show("cat"); }, 900);
+    }
+    new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting; centred = en.intersectionRatio > 0.6;
+      if (visible) { greet(); wake(); } else running = false;
+    }, { threshold: [0, 0.65] }).observe(canvas);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else wake(); });
+    window.addEventListener("resize", () => { if (loaded) { resize(); draw(); } });
+  })();
+
+  /* ================================================================
      Singing: a vintage radio mic drawn in 1s and 0s. Digit rain
      assembles it, and it sends out waves of digits as it "sings".
      Hover scrambles the digits, click makes it sing louder.
