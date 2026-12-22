@@ -393,32 +393,36 @@ body::after {
   gap: 2rem clamp(2rem, 4vw, 3.5rem); align-items: center;
   border-radius: 14px; padding: clamp(1rem, 2.4vw, 2rem);
 }
+.fun-card + .fun-card { margin-top: 1.5rem; }
+.fun-card.is-flipped { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
+.fun-card.is-flipped .fun-stage { order: 1; }
 .fun-card.no-canvas { grid-template-columns: 1fr; }
-.turn canvas {
+.fun-stage canvas {
   width: 100%; aspect-ratio: 1 / 1; display: block; border-radius: 10px;
   cursor: crosshair; touch-action: pan-y;
 }
-.turn-bar { margin-top: 1rem; }
-.turn-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.turn-modes button {
+#heist-canvas { aspect-ratio: 20 / 13; cursor: pointer; touch-action: manipulation; }
+.fun-bar { margin-top: 1rem; }
+.fun-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.fun-modes button {
   background: none; border: 1px solid var(--line); border-radius: 999px;
   padding: 0.4rem 0.95rem; cursor: pointer; font-size: var(--s-1); color: var(--mist);
   transition: border-color 0.2s, color 0.2s;
 }
-.turn-modes button:hover { border-color: var(--mist); color: var(--bone); }
-.turn-modes button[aria-pressed="true"] {
+.fun-modes button:hover { border-color: var(--mist); color: var(--bone); }
+.fun-modes button[aria-pressed="true"] {
   color: var(--bone); border-color: transparent;
   background:
     linear-gradient(var(--ink-2), var(--ink-2)) padding-box,
     var(--grad) border-box;
 }
-.turn-note { color: var(--mist); font-size: var(--s-1); line-height: 1.5; min-height: 3em; margin: 0.7rem 0 0; }
+.fun-note { color: var(--mist); font-size: var(--s-1); line-height: 1.5; min-height: 3em; margin: 0.7rem 0 0; }
 .fun-text h3 { font-size: var(--s3); font-variation-settings: "wdth" 85; margin-bottom: 1rem; }
 .fun-text p { color: #c9c5bc; max-width: 36rem; }
 .fun-text .fun-credit { color: var(--mist); font-size: var(--s-1); }
 .fun-credit a { color: var(--warm); text-underline-offset: 0.2em; }
 .fun-credit a:hover { color: var(--pink); }
-@media (max-width: 860px) { .fun-card { grid-template-columns: 1fr; } .turn-note { min-height: 0; } }
+@media (max-width: 860px) { .fun-card, .fun-card.is-flipped { grid-template-columns: 1fr; } .fun-card.is-flipped .fun-stage { order: 0; } .fun-note { min-height: 0; } }
 
 /* ------------------------------------------------------------------
    About

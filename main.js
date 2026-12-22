@@ -583,113 +583,6 @@
       };
     },
 
-    // A thief walks its learned route past a rotating searchlight. Shading is the value of each tile.
-    heist(canvas) {
-      const MAP = [
-        "###############",
-        "#S....#.......#",
-        "#..C..#...$...#",
-        "#.....#.......#",
-        "#..C......C...#",
-        "#.....K.......#",
-        "#..C......C...#",
-        "#.....#.......#",
-        "#.....#.......#",
-        "#E....#.......#",
-        "###############",
-      ];
-      const R = MAP.length, C = MAP[0].length;
-      const find = (ch) => { for (let y = 0; y < R; y++) { const x = MAP[y].indexOf(ch); if (x >= 0) return [x, y]; } };
-      const S = find("S"), G = find("$"), E = find("E"), K = find("K");
-      const solid = (x, y) => MAP[y][x] === "#" || MAP[y][x] === "C" || MAP[y][x] === "K";
-      const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-      function dist(goal) {
-        const d = MAP.map((row) => Array(row.length).fill(Infinity));
-        const q = [goal]; d[goal[1]][goal[0]] = 0;
-        while (q.length) {
-          const [x, y] = q.shift();
-          for (const [dx, dy] of DIRS) {
-            const nx = x + dx, ny = y + dy;
-            if (!solid(nx, ny) && d[ny][nx] === Infinity) { d[ny][nx] = d[y][x] + 1; q.push([nx, ny]); }
-          }
-        }
-        return d;
-      }
-      const toGold = dist(G), toExit = dist(E);
-      const STEP = 240, SPIN = (2 * Math.PI) / 20, HALF = 0.42, REACH = 5.2;
-      const ang = (k) => k * SPIN;
-      function lit(x, y, k) {
-        const dx = x - K[0], dy = y - K[1], r = Math.hypot(dx, dy);
-        if (r < 0.5 || r > REACH) return false;
-        let da = Math.atan2(dy, dx) - ang(k);
-        da = Math.atan2(Math.sin(da), Math.cos(da));
-        if (Math.abs(da) > HALF) return false;
-        for (let s = 0.5; s < r; s += 0.25) {
-          const px = Math.round(K[0] + (dx * s) / r), py = Math.round(K[1] + (dy * s) / r);
-          if ((px !== x || py !== y) && solid(px, py) && !(px === K[0] && py === K[1])) return false;
-        }
-        return true;
-      }
-      let st, simK, lastNow = -1;
-      const reset = () => { st = { x: S[0], y: S[1], gold: false, done: 0 }; simK = 0; };
-      reset();
-      function advance() {
-        const k = simK + 1;
-        if (st.done) { if (++st.done > 8) st = { x: S[0], y: S[1], gold: false, done: 0 }; simK = k; return; }
-        const d = st.gold ? toExit : toGold;
-        const opts = DIRS.map(([dx, dy]) => [st.x + dx, st.y + dy]).filter(([x, y]) => !solid(x, y));
-        opts.sort((a, b) => d[a[1]][a[0]] - d[b[1]][b[0]]);
-        let move = opts.find(([x, y]) => d[y][x] < d[st.y][st.x] && !lit(x, y, k));
-        if (!move && !lit(st.x, st.y, k)) move = [st.x, st.y];
-        if (!move) move = opts.find(([x, y]) => !lit(x, y, k)) || [st.x, st.y];
-        st.x = move[0]; st.y = move[1];
-        if (st.x === G[0] && st.y === G[1]) st.gold = true;
-        if (st.gold && st.x === E[0] && st.y === E[1]) st.done = 1;
-        simK = k;
-      }
-      return (t, now = 0) => {
-        if (now < lastNow) reset();
-        lastNow = now;
-        const target = Math.floor(now / STEP);
-        while (simK < target) advance();
-        const { ctx, w, h } = sizeCanvas(canvas);
-        const cell = Math.floor(Math.min((w - 32) / C, (h - 72) / R));
-        const ox = Math.round((w - cell * C) / 2), oy = 38;
-        const d = st.gold ? toExit : toGold;
-        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
-          const ch = MAP[y][x], px = ox + x * cell, py = oy + y * cell;
-          if (ch === "#") { ctx.fillStyle = "#161a24"; ctx.fillRect(px, py, cell, cell); continue; }
-          const v = isFinite(d[y][x]) ? Math.pow(0.9, d[y][x]) : 0;
-          ctx.fillStyle = LUT[Math.round(v * 63 * Math.min(1, t))];
-          ctx.globalAlpha = 0.55;
-          ctx.fillRect(px + 1, py + 1, cell - 2, cell - 2);
-          ctx.globalAlpha = 1;
-          if (ch === "C") { ctx.fillStyle = "#2a3040"; ctx.beginPath(); ctx.arc(px + cell / 2, py + cell / 2, cell * 0.36, 0, 6.28); ctx.fill(); }
-        }
-        // searchlight cone, eased between ticks
-        const f = Math.min(1, ((now % STEP) / STEP) * 3), a = ang(simK) - SPIN * (1 - f * f * (3 - 2 * f));
-        const kx = ox + (K[0] + 0.5) * cell, ky = oy + (K[1] + 0.5) * cell;
-        for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
-          if (lit(x, y, simK)) { ctx.fillStyle = "rgba(255,79,90,0.28)"; ctx.fillRect(ox + x * cell + 1, oy + y * cell + 1, cell - 2, cell - 2); }
-        }
-        const grad = ctx.createRadialGradient(kx, ky, 0, kx, ky, REACH * cell);
-        grad.addColorStop(0, "rgba(255,79,90,0.45)"); grad.addColorStop(1, "rgba(255,79,90,0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.moveTo(kx, ky); ctx.arc(kx, ky, REACH * cell, a - HALF, a + HALF); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = "#ff4f5a"; ctx.beginPath(); ctx.arc(kx, ky, cell * 0.3, 0, 6.28); ctx.fill();
-        // gold and hatch
-        if (!st.gold) { ctx.fillStyle = "#ffc94d"; ctx.fillRect(ox + (G[0] + 0.28) * cell, oy + (G[1] + 0.28) * cell, cell * 0.44, cell * 0.44); }
-        ctx.strokeStyle = "#ece8df"; ctx.lineWidth = 1.5;
-        ctx.strokeRect(ox + (E[0] + 0.2) * cell, oy + (E[1] + 0.2) * cell, cell * 0.6, cell * 0.6);
-        // thief
-        const tx = ox + (st.x + 0.5) * cell, ty = oy + (st.y + 0.5) * cell;
-        ctx.fillStyle = "#ff8a3d"; ctx.beginPath(); ctx.arc(tx, ty, cell * 0.3, 0, 6.28); ctx.fill();
-        if (st.gold) { ctx.fillStyle = "#ffc94d"; ctx.beginPath(); ctx.arc(tx + cell * 0.22, ty - cell * 0.22, cell * 0.11, 0, 6.28); ctx.fill(); }
-        axisLabel(ctx, st.done ? "Escaped. Never touched the light." : st.gold ? "Got the gold. Now out through the hatch." : "Shading = value of each tile. It waits for the light to pass.", ox, 22);
-        axisLabel(ctx, "Learned from +10 for escaping and −10 for getting caught", ox, oy + R * cell + 22);
-      };
-    },
-
     // Causal attention pattern. Hover a row to read it.
     gpt(canvas) {
       const toks = ["The", " model", " learns", " which", " words", " matter", " to", " the", " next", " one"];
@@ -848,7 +741,7 @@
       body.classList.remove("is-opening"); void body.offsetWidth; body.classList.add("is-opening");
       let v = vizzes.get(li);
       if (!v) {
-        v = { render: VIZ[kind](canvas), continuous: kind === "dna" || kind === "cliff" || kind === "heist" };
+        v = { render: VIZ[kind](canvas), continuous: kind === "dna" || kind === "cliff" };
         vizzes.set(li, v);
       }
       v.t0 = performance.now();
@@ -876,7 +769,7 @@
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     const note = $("#turn-note");
-    const buttons = $$(".turn-modes button");
+    const buttons = $$("#turn .fun-modes button");
     const SIDE = 128, N = SIDE * SIDE, WALK = 3400, SPREAD = 0.3, REACH = 11;
     const TEXT = {
       painting: ["The Starry Night, drawn with 16,384 loose pixels", "16,384 pixels, minding their own business."],
@@ -1020,7 +913,7 @@
       fetch("assets/turn-image.bin")
         .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then((b) => { unpack(b); resize(); draw(); greet(); wake(); })
-        .catch(() => { $("#turn").hidden = true; $(".fun-card").classList.add("no-canvas"); });
+        .catch(() => { $("#turn").hidden = true; $("#turn-image").classList.add("no-canvas"); });
     }, { rootMargin: "600px" });
     near.observe(canvas);
 
@@ -1036,6 +929,348 @@
     }, { threshold: [0, 0.65] }).observe(canvas);
     document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else wake(); });
     window.addEventListener("resize", () => { if (loaded) { resize(); draw(); } });
+  })();
+
+  /* ================================================================
+     Midnight Heist: the game's first museum, with its real trained thief.
+     assets/midnight-heist.bin is exported from the Midnight-Heist repo:
+       36 x [guard x, guard y, guard direction, searchlight direction]
+       36 x [one byte per floor tile: 1 = guard sees it, 2 = searchlight does]
+       int16 Q-values x 1000 as [floor tile][clock][has gold][action]
+     Floor tiles run left to right, top to bottom. One move = one tick.
+  ================================================================= */
+  (() => {
+    const canvas = $("#heist-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const note = $("#heist-note");
+    const btn = Object.fromEntries($$("[data-heist]").map((b) => [b.dataset.heist, b]));
+    const MAP = [
+      "####################",
+      "#S.....#.....#....E#",
+      "#......#..PP.#.....#",
+      "###.####.....###.###",
+      "#..................#",
+      "#.CC.CC.CCCC.CC.CC.#",
+      "#..................#",
+      "###.####.....###.###",
+      "#......#..PP.#.....#",
+      "#......#.....#..K..#",
+      "#......#.....#.....#",
+      "#......#.....#..$..#",
+      "####################",
+    ];
+    const C = 20, R = 13, L = 36, WAIT = 4;
+    const MOVES = [[0, -1], [0, 1], [-1, 0], [1, 0], [0, 0]];   // up, down, left, right, wait
+    const FACING = [0, 2, 3, 1];                                 // action -> N E S W
+    const KEYS = { arrowup: 0, w: 0, arrowdown: 1, s: 1, arrowleft: 2, a: 2, arrowright: 3, d: 3, " ": WAIT };
+    const NAMES = ["up", "down", "left", "right", "wait"];
+    const YOU = "#7fd4ff", AI = "#ff4fa3", GOLD = "#ffc94d", GUARD = "#ff5c5c";
+    const GRADE = {
+      Brilliant: ["#7fe3ff", "The only move that kept you alive."],
+      Best: ["#5ae696", "Exactly what the AI would do."],
+      Good: ["#aadc96", "Close enough."],
+      Risky: ["#ffb446"], Blunder: ["#ff5c5c"],
+      Uncharted: ["#9a98ad", "The AI never practised this spot, so no grade."],
+    };
+
+    const floor = [], tileId = new Map();
+    let S, G, E, K;
+    MAP.forEach((row, y) => [...row].forEach((ch, x) => {
+      if (ch === "K") K = [x, y];
+      if ("#CPK".includes(ch)) return;
+      tileId.set(y * C + x, floor.length); floor.push([x, y]);
+      if (ch === "S") S = [x, y]; else if (ch === "$") G = [x, y]; else if (ch === "E") E = [x, y];
+    }));
+    const id = (x, y) => tileId.get(y * C + x);
+
+    let clockwork, seen, Q;                  // the three parts of the .bin
+    let mode = "watch", brain = false, w = 0, prevW = 0, over = null, overAt = 0;
+    let you, ai, tally, tag = null, queued = -1, stepAt = -1e9;
+    let W = 0, H = 0, cell = 0, backdrop, running = false, visible = false, autoplay = !reduceMotion;
+
+    const lit = (x, y, k) => seen[k * floor.length + id(x, y)];
+    const qs = (p, k) => { const o = ((id(p.x, p.y) * L + k) * 2 + p.gold) * 5; return Q.subarray(o, o + 5); };
+    const greedy = (p) => { const q = qs(p, w); let a = 0; for (let i = 1; i < 5; i++) if (q[i] > q[a]) a = i; return a; };
+    const thief = () => ({ x: S[0], y: S[1], px: S[0], py: S[1], gold: 0, dir: 2, end: "", steps: 0 });
+
+    function newNight() {
+      do w = Math.floor(Math.random() * L); while (lit(S[0], S[1], w));
+      prevW = w; over = null; tag = null; queued = -1; stepAt = -1e9;
+      ai = thief(); you = mode === "play" ? thief() : null;
+      tally = { match: 0, graded: 0 };
+      say(mode === "watch" ? "Grab the gold, reach the hatch, stay out of the light."
+        : coarse ? "Tap where you want to go, or tap yourself to wait. Nothing moves until you do."
+        : "Arrow keys to move, space to wait. Nothing moves until you do. The pink ghost is the AI.");
+    }
+    const say = (text) => { if (note.textContent !== text) note.textContent = text; };
+
+    // Move, pick up, escape, get caught: same order as the real game.
+    function walk(p, a) {
+      p.px = p.x; p.py = p.y;
+      if (p.end) return;
+      p.steps++;
+      if (a !== WAIT) {
+        p.dir = FACING[a];
+        const x = p.x + MOVES[a][0], y = p.y + MOVES[a][1];
+        if (id(x, y) !== undefined) { p.x = x; p.y = y; }
+      }
+      if (p.x === G[0] && p.y === G[1]) p.gold = 1;
+      if (p.gold && p.x === E[0] && p.y === E[1]) { p.end = "out"; return; }
+      const by = lit(p.x, p.y, w) || lit(p.x, p.y, (w + 1) % L);
+      if (by) p.end = by & 1 ? "guard" : "searchlight";
+    }
+
+    function grade(a) {
+      const q = [...qs(you, w)].map((v) => v / 1000), best = Math.max(...q), gap = q[a] - best;
+      if (q.every((v) => v === 0)) return "Uncharted";
+      if (gap >= -0.002) return best > 0 && best - [...q].sort((m, n) => n - m)[1] > 4 ? "Brilliant" : "Best";
+      if (gap > -0.5) return "Good";
+      return q[a] < -4 && best > -4 ? "Blunder" : "Risky";
+    }
+
+    function step(a) {
+      const now = performance.now();
+      const had = you && you.gold, move = greedy(ai);
+      if (you) {
+        const g = grade(a), want = greedy(you);
+        if (g !== "Uncharted") { tally.graded++; if (g === "Best" || g === "Brilliant") tally.match++; }
+        tag = { text: g, at: now };
+        say(`${g}. ${GRADE[g][1] || `The AI would have gone for "${NAMES[want]}".`}`);
+        walk(you, a);
+      }
+      walk(ai, move);
+      prevW = w; w = (w + 1) % L; stepAt = now;
+      if (you) {
+        if (you.end) finish(now);
+        else if (you.gold && !had) say("Got the gold. Now get to the hatch, top right.");
+      } else {
+        if (ai.end) finish(now);
+        else if (ai.gold) say("Got the gold. Now for the hatch, top right.");
+      }
+    }
+
+    function finish(now) {
+      over = you || ai; overAt = now;
+      const again = coarse ? "Tap to go again." : "Press any arrow to go again.";
+      const score = tally.graded ? ` You matched the AI on ${tally.match} of ${tally.graded} moves.` : "";
+      if (!you) say(`Out in ${ai.steps} steps, never seen. Your turn?`);
+      else if (you.end === "out") say(`You escaped in ${you.steps} steps.${ai.end === "out" ? ` The AI took ${ai.steps}.` : " You beat the AI out!"}${score} ${again}`);
+      else say(`Busted by the ${you.end}.${score} ${again}`);
+    }
+
+    function resize() {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      W = r.width; H = r.height; cell = W / C;
+      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      backdrop = document.createElement("canvas");
+      backdrop.width = canvas.width; backdrop.height = canvas.height;
+      const b = backdrop.getContext("2d");
+      b.setTransform(DPR, 0, 0, DPR, 0, 0);
+      b.fillStyle = "#0c0c16"; b.fillRect(0, 0, W, H);
+      const box = (x, y, pad, col) => { b.fillStyle = col; const e = pad ? 0 : 0.6; b.fillRect((x + pad) * cell, (y + pad) * cell, (1 - 2 * pad) * cell + e, (1 - 2 * pad) * cell + e); };
+      const disc = (x, y, rad, col) => { b.fillStyle = col; b.beginPath(); b.arc((x + 0.5) * cell, (y + 0.5) * cell, rad * cell, 0, 6.29); b.fill(); };
+      for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) {
+        const ch = MAP[y][x];
+        if (ch === "#") {
+          box(x, y, 0, "#12111d");
+          // a lit edge wherever a wall looks down on floor
+          if (y + 1 < R && MAP[y + 1][x] !== "#") { b.fillStyle = "#4a4570"; b.fillRect(x * cell, (y + 0.82) * cell, cell + 0.5, cell * 0.18); }
+          continue;
+        }
+        const hall = y >= 4 && y <= 6, vault = x >= 14 && y >= 8;
+        box(x, y, 0, hall ? ((x + y) % 2 ? "#38364f" : "#2b293f") : vault ? "#202a3f" : y % 2 ? "#3a2a31" : "#35262d");
+        if (vault) box(x, y, 0.04, "#28344c");
+      }
+      for (const [x0, y0, x1, y1] of [[2, 9, 5, 10], [2, 1, 5, 2], [8, 9, 11, 10]]) {
+        b.fillStyle = "#5e1b40"; b.fillRect((x0 + 0.1) * cell, (y0 + 0.1) * cell, (x1 - x0 + 0.8) * cell, (y1 - y0 + 0.8) * cell);
+        b.strokeStyle = "#8a4a3a"; b.lineWidth = 1; b.strokeRect((x0 + 0.25) * cell, (y0 + 0.25) * cell, (x1 - x0 + 0.5) * cell, (y1 - y0 + 0.5) * cell);
+      }
+      MAP.forEach((row, y) => [...row].forEach((ch, x) => {
+        if (ch === "C") { box(x, y, 0.06, "#2c2a41"); disc(x, y, 0.36, "#6b6888"); disc(x, y, 0.25, "#8d8aab"); }
+        if (ch === "P") { box(x, y, 0.1, "#3a3650"); disc(x, y, 0.22, "#d9c9a8"); disc(x - 0.04, y - 0.06, 0.12, "#f4ead2"); }
+        if (ch === "S") {
+          const g = b.createRadialGradient((x + 0.5) * cell, (y + 0.5) * cell, 0, (x + 0.5) * cell, (y + 0.5) * cell, 2.2 * cell);
+          g.addColorStop(0, "rgba(140,180,255,0.28)"); g.addColorStop(1, "rgba(140,180,255,0)");
+          b.fillStyle = g; b.fillRect(cell, cell, 3 * cell, 2 * cell);
+        }
+      }));
+    }
+
+    // The lit tiles are the truth, so the beam is a soft glow clipped to exactly those tiles.
+    function beam(k, bit, x, y, rgb, alpha) {
+      if (alpha <= 0) return;
+      ctx.save();
+      ctx.beginPath();
+      floor.forEach(([fx, fy], i) => { if (seen[k * floor.length + i] & bit) ctx.rect(fx * cell, fy * cell, cell, cell); });
+      ctx.clip();
+      const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
+      const g = ctx.createRadialGradient(cx, cy, cell * 0.3, cx, cy, cell * 4.2);
+      g.addColorStop(0, `rgba(${rgb},${0.85 * alpha})`); g.addColorStop(1, `rgba(${rgb},${0.16 * alpha})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    function person(x, y, dir, body, face, alpha = 1) {
+      const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell, [dx, dy] = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir];
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = "rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(cx, cy + cell * 0.3, cell * 0.32, cell * 0.14, 0, 0, 6.29); ctx.fill();
+      ctx.fillStyle = body; ctx.beginPath(); ctx.arc(cx, cy, cell * 0.36, 0, 6.29); ctx.fill();
+      ctx.fillStyle = face; ctx.beginPath(); ctx.arc(cx + dx * cell * 0.08, cy + dy * cell * 0.08, cell * 0.24, 0, 6.29); ctx.fill();
+      ctx.fillStyle = body;
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(cx + dx * cell * 0.17 - dy * s * cell * 0.1, cy + dy * cell * 0.17 + dx * s * cell * 0.1, cell * 0.06, 0, 6.29);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function draw(now) {
+      if (!backdrop) return;
+      const f = reduceMotion ? 1 : Math.min(1, (now - stepAt) / (you ? 120 : 210)), k = f * f * (3 - 2 * f);
+      const mix = (a, b) => a + (b - a) * k;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(backdrop, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const star = you || ai;
+
+      if (brain) {
+        // max Q of every tile right now: indigo = shaky, amber to white = nearly out
+        for (const [x, y] of floor) {
+          const q = qs({ x, y, gold: star.gold }, w);
+          if (q.every((v) => v === 0)) continue;       // never stood here at this moment
+          const v = Math.max(...q) / 1000;
+          ctx.fillStyle = LUT[Math.round(Math.max(0, Math.min(1, (v - 2) / 8)) * 63)];
+          ctx.globalAlpha = 0.6; ctx.fillRect(x * cell + 1, y * cell + 1, cell - 2, cell - 2);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // hatch, gold
+      const open = star.gold;
+      ctx.fillStyle = open ? "rgba(90,230,150,0.25)" : "rgba(255,92,92,0.14)";
+      ctx.fillRect(E[0] * cell, E[1] * cell, cell, cell);
+      ctx.strokeStyle = open ? "#5ae696" : "#a14a5c"; ctx.lineWidth = Math.max(1.5, cell * 0.08);
+      ctx.strokeRect((E[0] + 0.15) * cell, (E[1] + 0.15) * cell, cell * 0.7, cell * 0.7);
+      if (!star.gold) {
+        const gx = (G[0] + 0.5) * cell, gy = (G[1] + 0.5) * cell;
+        const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, cell * 1.4);
+        g.addColorStop(0, "rgba(255,201,77,0.5)"); g.addColorStop(1, "rgba(255,201,77,0)");
+        ctx.fillStyle = g; ctx.fillRect(gx - cell * 1.4, gy - cell * 1.4, cell * 2.8, cell * 2);
+        ctx.fillStyle = GOLD; ctx.fillRect(gx - cell * 0.26, gy - cell * 0.16, cell * 0.52, cell * 0.32);
+        ctx.fillStyle = "#fff0c4"; ctx.fillRect(gx - cell * 0.18, gy - cell * 0.1, cell * 0.36, cell * 0.08);
+      }
+
+      // security
+      const [ax, ay] = [clockwork[prevW * 4], clockwork[prevW * 4 + 1]], [bx, by, bd, sd] = clockwork.subarray(w * 4, w * 4 + 4);
+      const ux = mix(ax, bx), uy = mix(ay, by);
+      if (k < 1) { beam(prevW, 1, ux, uy, "255,224,102", 1 - k); beam(prevW, 2, K[0], K[1], "255,79,110", 1 - k); }
+      beam(w, 1, ux, uy, "255,224,102", k); beam(w, 2, K[0], K[1], "255,79,110", k);
+      const kx = (K[0] + 0.5) * cell, ky = (K[1] + 0.5) * cell;
+      ctx.fillStyle = "#4a4664"; ctx.beginPath(); ctx.arc(kx, ky, cell * 0.42, 0, 6.29); ctx.fill();
+      const [lx, ly] = [[0, -1], [1, 0], [0, 1], [-1, 0]][sd];
+      ctx.fillStyle = "#ff4f6e"; ctx.beginPath(); ctx.arc(kx + lx * cell * 0.14, ky + ly * cell * 0.14, cell * 0.2, 0, 6.29); ctx.fill();
+      person(ux, uy, bd, GUARD, "#2a2c4c");
+
+      // thieves
+      const drawThief = (p, col, alpha) => {
+        const x = mix(p.px, p.x), y = mix(p.py, p.y);
+        person(x, y, p.dir, col, "#16203a", alpha);
+        if (p.gold) { ctx.globalAlpha = alpha; ctx.fillStyle = GOLD; ctx.fillRect((x + 0.62) * cell, (y + 0.08) * cell, cell * 0.3, cell * 0.22); ctx.globalAlpha = 1; }
+      };
+      if (you) { if (!ai.end) drawThief(ai, AI, 0.5); drawThief(you, YOU, 1); }
+      else drawThief(ai, YOU, 1);
+
+      const label = (text, x, y, size, col) => {
+        ctx.font = `700 ${size}px 'Bricolage Grotesque', sans-serif`; ctx.textAlign = "center";
+        const half = ctx.measureText(text).width / 2 + 4;
+        x = Math.max(half, Math.min(W - half, x));
+        ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(10,10,18,0.9)"; ctx.strokeText(text, x, y);
+        ctx.fillStyle = col; ctx.fillText(text, x, y);
+      };
+      if (tag && !over && (reduceMotion || now - tag.at < 900)) {
+        const up = reduceMotion ? 0 : (now - tag.at) / 900;
+        ctx.globalAlpha = 1 - up * up;
+        const above = you.y > 1 ? -0.25 - up * 0.4 : 1.6 + up * 0.4;
+        label(tag.text, (you.x + 0.5) * cell, (you.y + above) * cell, Math.max(13, cell * 0.55), GRADE[tag.text][0]);
+        ctx.globalAlpha = 1;
+      }
+      if (over) {
+        const a = reduceMotion ? 1 : Math.min(1, (now - overAt) / 350);
+        ctx.fillStyle = `rgba(10,10,18,${0.55 * a})`; ctx.fillRect(0, 0, W, H);
+        ctx.globalAlpha = a;
+        const out = over.end === "out";
+        label(out ? "Escaped" : "Busted", W / 2, H / 2 + cell * 0.6, cell * 2.4, out ? "#5ae696" : "#ff5c5c");
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    // Turns are driven by the clock when watching, by the player when playing.
+    function frame(now) {
+      if (!running) return;
+      now = Math.max(now, stepAt);
+      if (!you) {
+        if (over) { if (now - overAt > 2200) newNight(); }
+        else if (autoplay && now - stepAt > 230) step();
+      } else if (queued >= 0 && !over && now - stepAt > 120) { const a = queued; queued = -1; step(a); }
+      draw(now);
+      const still = you ? queued < 0 && now - stepAt > 1200 : !autoplay;
+      if (still) running = false; else requestAnimationFrame(frame);
+    }
+    function wake() {
+      if (running || !Q || !visible || document.hidden) return;
+      running = true; requestAnimationFrame(frame);
+    }
+
+    function act(a) {
+      if (over) { if (performance.now() - overAt > 600) { newNight(); wake(); } return; }
+      queued = a; wake();
+    }
+    function start(next) {
+      if (!Q) return;
+      mode = next; if (next === "watch") autoplay = true;
+      btn.watch.setAttribute("aria-pressed", String(next === "watch"));
+      btn.play.setAttribute("aria-pressed", String(next === "play"));
+      newNight(); wake();
+      if (next === "play") canvas.focus({ preventScroll: true });
+    }
+    btn.watch.addEventListener("click", () => start("watch"));
+    btn.play.addEventListener("click", () => start("play"));
+    btn.brain.addEventListener("click", () => {
+      brain = !brain; btn.brain.setAttribute("aria-pressed", String(brain));
+      if (brain) say("Brighter tile, better odds of getting out from there, if you ask the AI.");
+      if (Q) { draw(performance.now()); wake(); }
+    });
+    canvas.addEventListener("keydown", (e) => {
+      const a = KEYS[e.key.toLowerCase()];
+      if (mode !== "play" || a === undefined || e.metaKey || e.ctrlKey || e.altKey) return;
+      e.preventDefault(); e.stopPropagation();       // no page scroll, no site shortcuts
+      act(a);
+    });
+    canvas.addEventListener("click", (e) => {
+      if (mode !== "play") { start("play"); return; }
+      const r = canvas.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / cell - you.x - 0.5, dy = (e.clientY - r.top) / cell - you.y - 0.5;
+      act(Math.hypot(dx, dy) < 0.7 ? WAIT : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 3 : 2) : dy > 0 ? 1 : 0);
+    });
+
+    const near = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      near.disconnect();
+      fetch("assets/midnight-heist.bin")
+        .then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then((b) => {
+          const n = floor.length, end = L * 4 + L * n;
+          clockwork = new Uint8Array(b, 0, L * 4); seen = new Uint8Array(b, L * 4, L * n);
+          Q = new Int16Array(b, end + (end % 2), n * L * 2 * 5);
+          resize(); newNight(); draw(performance.now()); wake();
+        })
+        .catch(() => { $("#heist").hidden = true; $("#midnight-heist").classList.add("no-canvas"); });
+    }, { rootMargin: "600px" });
+    near.observe(canvas);
+    new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) wake(); else running = false; }, { threshold: 0.2 }).observe(canvas);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) running = false; else wake(); });
+    window.addEventListener("resize", () => { if (Q) { resize(); draw(performance.now()); } });
   })();
 
   /* ================================================================
