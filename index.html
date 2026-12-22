@@ -88,7 +88,7 @@
         </li>
         <li>
           <h3>Building</h3>
-          <p><a href="#work">CFR Market Maker</a>: a market maker solved to Nash equilibrium, then attacked by RL agents trying to exploit it. And <a href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener">Midnight Heist</a>: an RL thief you can play against in your browser.</p>
+          <p><a href="#cfr">CFR Market Maker</a>: a market maker solved to Nash equilibrium, then attacked by RL agents trying to exploit it. And <a href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener">Midnight Heist</a>: an RL thief you can play against in your browser.</p>
         </li>
         <li>
           <h3>Heading towards</h3>
@@ -101,214 +101,206 @@
     <section class="section work" id="work" aria-labelledby="work-title">
       <div class="section-head">
         <h2 id="work-title">Things I've built</h2>
-        <p>Most of these started as "how hard can it be?" Open one to see what I learned.</p>
+        <p>Most of these started as "how hard can it be?" Every one has something to play with.</p>
       </div>
 
-      <ol class="projects" role="list">
-        <li class="project" data-viz="cfr">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-cfr">
-            <span class="p-name">CFR Market Maker</span>
-            <span class="p-line">Market making as an imperfect-information game</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-cfr" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                A market maker quotes against two kinds of trader: some know where the price
-                is going, some are just noise. I model that as an imperfect-information game,
-                solve it to a Nash equilibrium with Counterfactual Regret Minimization, and then
-                send RL exploiters after it. The goal is to show that the equilibrium market
-                maker holds up where naive spread-quoting bots get crushed.
-              </p>
-              <p>
-                Everything is written from scratch in Python and NumPy: the game interface,
-                the solvers, exact best response and exploitability. Step one was proving the
-                solver right on Kuhn poker. Exploitability falls to 1.1×10⁻⁴ chips a hand
-                after 10k iterations, the game value converges to the exact −1/18, and the
-                evaluator reproduces OpenSpiel's number for the uniform policy. Leduc, solver
-                comparisons (CFR+, DCFR, MCCFR) and the RL exploiters are in progress.
-              </p>
-              <ul class="tags" role="list"><li>Game theory</li><li>CFR</li><li>Market microstructure</li><li>NumPy</li></ul>
-              <p class="p-links">
-                <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/CFR-Market-Maker" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
+      <article class="fun-card" id="cfr">
+        <div class="fun-stage" id="mini-cfr">
+          <canvas class="mini" role="img" aria-label="A card table. You play Kuhn poker against a bot that taught itself."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="pass">Check</button>
+              <button type="button" data-do="bet">Bet 1</button>
+              <button type="button" data-do="brain" aria-pressed="false">Show its brain</button>
             </div>
+            <p class="fun-note" role="status">Three cards, one chip each. Highest card wins, unless someone bluffs.</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="pitwall">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-pitwall">
-            <span class="p-name">Pitwall</span>
-            <span class="p-line">F1 pit-strategy engine</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-pitwall" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                One F1 car against one rival: when should you box? Pitwall answers from public
-                timing data, lap by lap, in numbers you could say on the radio: the gap, the pit
-                loss, how many laps the rival has to stay out for the undercut to work, and the
-                chance you're ahead at the flag for each option.
-              </p>
-              <p>
-                Every parameter (tyre ageing, new-set gain, rival stop hazard, passing odds per
-                circuit) is fitted on 41 races from 2023 to 2024 and scored on 39 unseen races
-                from 2025 to 2026. It beats the logistic baselines on pit cycles, passing and
-                live calls. It also loses to a simple baseline in the last 10 laps and is
-                overconfident at the top, and the README says so. A test scrambles the future
-                to prove no call peeks ahead.
-              </p>
-              <ul class="tags" role="list"><li>Probability</li><li>Hazard models</li><li>Calibration</li><li>Python</li></ul>
-              <p class="p-links">
-                <a class="btn btn-live" href="https://pitwall.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Watch the live simulation</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Pitwall" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>CFR Market Maker</h3>
+          <p class="fun-line">Market making as an imperfect-information game</p>
+          <p>
+            A market maker quotes against two kinds of trader: some know where the price is going, some are just noise. I model that as a game with hidden cards, solve it to a Nash equilibrium with Counterfactual Regret Minimization, then send RL exploiters after it to see if it holds up.
+          </p>
+          <p>
+            Step one was proving the solver right on Kuhn poker, and that's the bot at the table. It trains itself from scratch in your browser before the first hand. It bluffs a Jack exactly as often as it should, so over enough hands the best you can do is break even.
+          </p>
+          <p class="fun-credit">Written from scratch in Python and NumPy. After 10,000 iterations it's within 1.1×10⁻⁴ chips a hand of unbeatable. Leduc, the market game and the RL exploiters are in progress.</p>
+          <ul class="tags" role="list"><li>Game theory</li><li>CFR</li><li>Market microstructure</li><li>NumPy</li></ul>
+          <p class="p-links">
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/CFR-Market-Maker" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </article>
+      <article class="fun-card is-flipped" id="pitwall">
+        <div class="fun-stage" id="mini-pitwall">
+          <canvas class="mini" role="img" aria-label="A race track from above. Your car chases a rival, and you choose the lap to pit."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="box">Take over</button>
+              <button type="button" data-do="auto" aria-pressed="true">Let Pitwall call it</button>
+              <button type="button" data-do="odds" aria-pressed="false">Show the odds</button>
             </div>
+            <p class="fun-note">One car, one rival, one pit stop each. When do you box?</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="oos">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-oos">
-            <span class="p-name">Orchestration OS</span>
-            <span class="p-line">Decision engine for ports and factories</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-oos" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                One decision kernel, two domains: a container terminal (berths, cranes, yard,
-                AGVs) and a make-to-order factory (job sequencing, maintenance, quoting). When
-                something breaks, it generates candidate plans, validates them, runs each through
-                a stochastic digital twin on paired seeds, and explains the trade-offs with every
-                number verified. A human makes the call.
-              </p>
-              <p>
-                The finding I like most: an optimiser that only looks at berths and cranes looks
-                great in its own model and collapses in the twin, because it just moves the
-                bottleneck to the AGVs. Twin-guided search cuts lateness by 8% with only three
-                changes to the plan. All data is synthetic and reproducible from a seed.
-              </p>
-              <ul class="tags" role="list"><li>Simulation</li><li>Optimisation</li><li>OR-Tools</li><li>Python</li></ul>
-              <p class="p-links">
-                <a class="btn btn-live" href="https://orchestration-os.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Live dashboard</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Orchestration-OS" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>Pitwall</h3>
+          <p class="fun-line">F1 pit-strategy engine</p>
+          <p>
+            One F1 car against one rival: when should you box? Pitwall answers from public timing data, lap by lap, in numbers you could say on the radio: the gap, the pit loss, and the chance you're ahead at the flag for each option.
+          </p>
+          <p>
+            Every parameter is fitted on 41 races from 2023 to 2024 and scored on 39 unseen ones from 2025 to 2026. It beats the logistic baselines on pit cycles, passing and live calls. It also loses to a simple baseline in the last 10 laps, and the README says so.
+          </p>
+          <p class="fun-credit">This is a toy race using Pitwall's fitted pit loss, new-tyre gain and passing odds, plus a tyre cliff I made up. The real thing replays real races.</p>
+          <ul class="tags" role="list"><li>Probability</li><li>Hazard models</li><li>Calibration</li><li>Python</li></ul>
+          <p class="p-links">
+            <a class="btn btn-live" href="https://pitwall.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Watch the live simulation</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Pitwall" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </article>
+      <article class="fun-card" id="oos">
+        <div class="fun-stage" id="mini-oos">
+          <canvas class="mini" role="img" aria-label="A container port from above. Cranes unload ships onto small vehicles that drive to the yard."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="crane">+ Crane</button>
+              <button type="button" data-do="agv">+ AGV</button>
+              <button type="button" data-do="cranes">All in on cranes</button>
+              <button type="button" data-do="twin">Ask the twin</button>
+              <button type="button" data-do="reset">Reset</button>
             </div>
+            <p class="fun-note" role="status">You have 8 coins to speed up this port.</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="aerocast">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-aerocast">
-            <span class="p-name">AeroCast AI</span>
-            <span class="p-line">Airport delay forecasting, Autonomous SG 2026</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-aerocast" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                Built with my team for the Airbus track at Autonomous SG 2026. It forecasts
-                airport arrival capacity and per-flight severe-delay risk 3 to 12 hours ahead
-                from flight, weather, runway and wind data, with a Streamlit control-room
-                dashboard and an LLM that explains the verified numbers to a human controller.
-              </p>
-              <p>
-                The leakage guard is the core: a forecast made at time t only sees weather known
-                at t. The calibrated risk model catches about 55% of severe delays while
-                reviewing only the top 20% of flights, and it still beats chance when trained on
-                one airport and tested on the other. The capacity model only matches the
-                baseline, and we reported that instead of hiding it.
-              </p>
-              <ul class="tags" role="list"><li>Time series</li><li>Calibration</li><li>Streamlit</li><li>LLM briefings</li></ul>
-              <p class="p-links">
-                <a class="btn btn-ghost" href="https://github.com/kitawhite/automate_sg_hackathon" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>Orchestration OS</h3>
+          <p class="fun-line">Decision engine for ports and factories</p>
+          <p>
+            One decision kernel, two domains: a container terminal and a make-to-order factory. When something breaks, it comes up with plans, runs each one through a simulated copy of the place (a digital twin), and explains the trade-offs with every number verified. A human makes the call.
+          </p>
+          <p>
+            The finding I like most is the one you can break here. An optimiser that only looks at berths and cranes looks great on paper and collapses in the twin, because the vehicles can't keep up. In the full version, twin-guided search cuts lateness by 8% with only three changes to the plan.
+          </p>
+          <p class="fun-credit">This port is a toy version. The full one adds berths, batteries, breakdowns and a factory. All data is synthetic and reproducible from a seed.</p>
+          <ul class="tags" role="list"><li>Simulation</li><li>Optimisation</li><li>OR-Tools</li><li>Python</li></ul>
+          <p class="p-links">
+            <a class="btn btn-live" href="https://orchestration-os.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Live dashboard</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Orchestration-OS" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </article>
+      <article class="fun-card is-flipped" id="aerocast">
+        <div class="fun-stage" id="mini-aerocast">
+          <canvas class="mini" tabindex="0" role="img" aria-label="A radar screen with ten flights approaching an airport. Pick the two that will be very late."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="check">Check my picks</button>
+              <button type="button" data-do="model" aria-pressed="false">Peek at the model's picks</button>
             </div>
+            <p class="fun-note" role="status">Ten real flights. Two landed 45+ minutes late. Which two?</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="gpt">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-gpt">
-            <span class="p-name">GPT-2, from scratch</span>
-            <span class="p-line">124M parameters, in PyTorch</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-gpt" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                I rebuilt the 124M-parameter GPT-2 from the paper: token and positional
-                embeddings, 12 transformer blocks, masked multi-head self-attention,
-                residuals, the lot. Then the full training pipeline around it, from
-                tokenization and batching to checkpointing and sampling.
-              </p>
-              <p>The picture is a causal attention pattern. Hover it.</p>
-              <ul class="tags" role="list"><li>Transformers</li><li>PyTorch</li><li>Self-attention</li></ul>
-              <!-- PLACEHOLDER: add repo link once it's public -->
-              <p class="p-links">
-                
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>AeroCast AI</h3>
+          <p class="fun-line">Airport delay forecasting, Autonomous SG 2026</p>
+          <p>
+            Built with my team for the Airbus track at Autonomous SG 2026. It forecasts arrival capacity and each flight's risk of a severe delay 3 to 12 hours ahead, with a control-room dashboard and an LLM that explains the verified numbers to a human controller.
+          </p>
+          <p>
+            The leakage guard is the core: a forecast made at time t only sees weather known at t. Delays are hard to call, so the model isn't magic, but it beats chance, even when it's trained on one airport and tested on the other.
+          </p>
+          <p class="fun-credit">These are real flights from the 2025 test set. The picks come from our pipeline, retrained offline without the live wind feed.</p>
+          <ul class="tags" role="list"><li>Time series</li><li>Calibration</li><li>Streamlit</li><li>LLM briefings</li></ul>
+          <p class="p-links">
+            <a class="btn btn-ghost" href="https://github.com/kitawhite/automate_sg_hackathon" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </article>
+      <article class="fun-card" id="gpt">
+        <div class="fun-stage" id="mini-gpt">
+          <canvas class="mini" tabindex="0" role="img" aria-label="A sentence being written one word at a time, with the three most likely next words underneath."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="auto" aria-pressed="true">Let it write</button>
+              <button type="button" data-do="new">New opening</button>
             </div>
+            <p class="fun-note" role="status">Pick the next word.</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="dna">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-dna">
-            <span class="p-name">DNA Sequence Transformer</span>
-            <span class="p-line">Language modelling, but for genomes</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-dna" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                Same idea as GPT-2, different alphabet. A decoder-only transformer that predicts
-                and generates DNA, built without leaning on nn.TransformerDecoder: my own
-                tokenizer for A, C, G and T, multi-head causal attention, positional encoding,
-                feed-forward blocks, plus inference and visualisation tools.
-              </p>
-              <ul class="tags" role="list"><li>Transformers</li><li>Bioinformatics</li><li>PyTorch</li></ul>
-              <p class="p-links">
-                <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/DNA-Sequence-Transformer" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>GPT-2, from scratch</h3>
+          <!-- PLACEHOLDER: add repo link once it's public -->
+          <p class="fun-line">124M parameters, in PyTorch</p>
+          <p>
+            I rebuilt the 124M-parameter GPT-2 from the paper: token and positional embeddings, 12 transformer blocks, masked multi-head self-attention, residuals, the lot. Then the full training pipeline around it, from tokenization and batching to checkpointing and sampling.
+          </p>
+          <p>
+            All of that machinery does one thing: guess the next word. So here you are, being the sampler. The pink arcs show which earlier words it's looking at while it guesses.
+          </p>
+          <p class="fun-credit">The odds and the attention come from OpenAI's released 124M weights, worked out ahead of time so nothing heavy runs on your side.</p>
+          <ul class="tags" role="list"><li>Transformers</li><li>PyTorch</li><li>Self-attention</li></ul>
+        </div>
+      </article>
+      <article class="fun-card is-flipped" id="dna">
+        <div class="fun-stage" id="mini-dna">
+          <canvas class="mini" tabindex="0" role="img" aria-label="A DNA double helix zipping together one base pair at a time."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="A">A</button>
+              <button type="button" data-do="T">T</button>
+              <button type="button" data-do="G">G</button>
+              <button type="button" data-do="C">C</button>
+              <button type="button" data-do="auto" aria-pressed="true">Let it zip</button>
+              <button type="button" data-do="ids" aria-pressed="false">What the model sees</button>
             </div>
+            <p class="fun-note" role="status">A sticks to T, G sticks to C. Press a letter to build the other strand.</p>
           </div>
-        </li>
-
-        <li class="project" data-viz="cliff">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-cliff">
-            <span class="p-name">Cliffhanger</span>
-            <span class="p-line">visionOS climbing trainer, Apple Spatial Hack</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-cliff" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                A visionOS 27 prototype that helps rock climbers build confidence by
-                practising routes in immersive environments. I led the concept and the
-                full-stack build in a team of four, wrote the spatial interactions in
-                Swift, SwiftUI and RealityKit, and demoed it to the judges.
-              </p>
-              <ul class="tags" role="list"><li>visionOS</li><li>RealityKit</li><li>SwiftUI</li><li>Team lead</li></ul>
-              <!-- PLACEHOLDER: add demo video link -->
-              <p class="p-links">
-                
-              </p>
+        </div>
+        <div class="fun-text">
+          <h3>DNA Sequence Transformer</h3>
+          <p class="fun-line">Language modelling, but for genomes</p>
+          <p>
+            Same idea as GPT-2, different alphabet. A decoder-only transformer that predicts and generates DNA, built without leaning on nn.TransformerDecoder: my own tokenizer for A, C, G and T, multi-head causal attention, positional encoding and feed-forward blocks.
+          </p>
+          <p>
+            GPT-2 picks from about 50,000 tokens. This one gets four letters and a few special tokens, so everything it learns has to come from the order they're in.
+          </p>
+          <p class="fun-credit">The helix is just for playing with, the model isn't running in it. The numbers are the real ids from its tokenizer.</p>
+          <ul class="tags" role="list"><li>Transformers</li><li>Bioinformatics</li><li>PyTorch</li></ul>
+          <p class="p-links">
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/DNA-Sequence-Transformer" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </article>
+      <article class="fun-card" id="cliff">
+        <div class="fun-stage" id="mini-cliff">
+          <canvas class="mini" tabindex="0" role="img" aria-label="A climber on a wall of coloured holds."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-do="watch" aria-pressed="true">Watch the route</button>
+              <button type="button" data-do="climb" aria-pressed="false">You climb</button>
+              <button type="button" data-do="world">Change the view</button>
             </div>
+            <p class="fun-note" role="status">Pink and orange holds are the way up.</p>
           </div>
-        </li>
-      </ol>
+        </div>
+        <div class="fun-text">
+          <h3>Cliffhanger</h3>
+          <!-- PLACEHOLDER: add demo video link -->
+          <p class="fun-line">visionOS climbing trainer, Apple Spatial Hack</p>
+          <p>
+            A visionOS 27 prototype that helps rock climbers build confidence by practising routes in immersive environments. Same wall, but now it's a canyon at sunset, or you're above the clouds.
+          </p>
+          <p>
+            I led the concept and the full-stack build in a team of four, wrote the spatial interactions in Swift, SwiftUI and RealityKit, and demoed it to the judges.
+          </p>
+          <p class="fun-credit">This is a little 2D cousin I made for the site. The real one needs a headset.</p>
+          <ul class="tags" role="list"><li>visionOS</li><li>RealityKit</li><li>SwiftUI</li><li>Team lead</li></ul>
+        </div>
+      </article>
 
       <div class="also">
         <h3>Also on GitHub</h3>
@@ -563,5 +555,6 @@
   </footer>
 
   <script src="main.js" defer></script>
+  <script src="projects.js" defer></script>
 </body>
 </html>
