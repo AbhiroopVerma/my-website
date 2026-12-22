@@ -10,6 +10,8 @@ main.js        hero value-iteration field, project visuals, small interactions
 CNAME          custom domain for GitHub Pages
 assets/        favicon (put your photo / CV / og image here)
                turn-image.bin is assets/demo.bin from the Turn-Image repo
+               midnight-heist.bin is the trained gallery thief from the Midnight-Heist repo
+               (layout described above the Midnight Heist block in main.js)
 ```
 
 Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000.

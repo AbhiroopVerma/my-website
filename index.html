@@ -138,41 +138,6 @@
           </div>
         </li>
 
-        <li class="project" data-viz="heist">
-          <button class="project-row" type="button" aria-expanded="false" aria-controls="p-heist">
-            <span class="p-name">Midnight Heist</span>
-            <span class="p-line">An RL thief you can play against</span>
-            <span class="p-year">2026</span>
-            <span class="p-toggle" aria-hidden="true"></span>
-          </button>
-          <div class="project-body" id="p-heist" hidden>
-            <canvas class="viz" aria-hidden="true"></canvas>
-            <div class="p-text">
-              <p>
-                A thief has to cross a guarded hall, slip past a rotating searchlight, grab the
-                gold and climb out the hatch without ever stepping into the light. Nobody tells
-                it how: it learns from +10 for escaping and −10 for getting caught. I built it
-                from scratch in NumPy and Pygame while working through Sutton &amp; Barto, and it
-                runs in your browser, compiled to WebAssembly.
-              </p>
-              <p>
-                It grew in phases. Tabular Q-learning, SARSA and Dyna-Q on three museums, with
-                Cliff Walking reproduced along the way. Then the guard gets a brain too, and a
-                thief-vs-guard arms race where training against the whole league cuts the
-                cycling to a third. Then the Q-table is swapped for 14 features: the Grand
-                Museum, which a table never solves, falls in about 500 nights, and the weights
-                rob museums they've never seen. Last, you play against it, and it grades every
-                move you make with its own Q-values, chess.com style.
-              </p>
-              <ul class="tags" role="list"><li>Q-learning</li><li>Multi-agent RL</li><li>Function approximation</li><li>Pygame</li></ul>
-              <p class="p-links">
-                <a class="btn btn-live" href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Play it in your browser</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></a>
-                <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Midnight-Heist" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
-              </p>
-            </div>
-          </div>
-        </li>
-
         <li class="project" data-viz="pitwall">
           <button class="project-row" type="button" aria-expanded="false" aria-controls="p-pitwall">
             <span class="p-name">Pitwall</span>
@@ -358,18 +323,18 @@
     <section class="section fun" id="fun" aria-labelledby="fun-title">
       <div class="section-head">
         <h2 id="fun-title">Just for fun</h2>
-        <p>No equilibrium, no forecast. Just a Van Gogh that wants to be a cat.</p>
+        <p>Things I built because they sounded fun. They're all live in here, so go ahead and poke them.</p>
       </div>
-      <div class="fun-card">
-        <div class="turn" id="turn">
+      <div class="fun-card" id="turn-image">
+        <div class="fun-stage" id="turn">
           <canvas id="turn-canvas" role="img" aria-label="The Starry Night, drawn with 16,384 loose pixels"></canvas>
-          <div class="turn-bar">
-            <div class="turn-modes" role="group" aria-label="Arrange the pixels">
+          <div class="fun-bar">
+            <div class="fun-modes" role="group" aria-label="Arrange the pixels">
               <button type="button" data-mode="painting" aria-pressed="true">Painting</button>
               <button type="button" data-mode="cat" aria-pressed="false">Cat</button>
               <button type="button" data-mode="sorted" aria-pressed="false">Dark to light</button>
             </div>
-            <p class="turn-note" id="turn-note" role="status">16,384 pixels, minding their own business.</p>
+            <p class="fun-note" id="turn-note" role="status">16,384 pixels, minding their own business.</p>
           </div>
         </div>
         <div class="fun-text">
@@ -394,6 +359,38 @@
             <a class="btn btn-live" href="https://turn-image.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Turn your own picture</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="btn btn-ghost" href="https://turn-image.abhiroopverma.com/how-it-works.html" target="_blank" rel="noopener"><span class="btn-label">How it works</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Turn-Image" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
+          </p>
+        </div>
+      </div>
+      <div class="fun-card is-flipped" id="midnight-heist">
+        <div class="fun-stage" id="heist">
+          <canvas id="heist-canvas" tabindex="0" role="img" aria-label="A top-down museum at night. A thief sneaks past a guard's flashlight and a searchlight to steal the gold."></canvas>
+          <div class="fun-bar">
+            <div class="fun-modes">
+              <button type="button" data-heist="watch" aria-pressed="true">Watch the AI</button>
+              <button type="button" data-heist="play" aria-pressed="false">You play</button>
+              <button type="button" data-heist="brain" aria-pressed="false">Show its brain</button>
+            </div>
+            <p class="fun-note" id="heist-note" role="status">Grab the gold, reach the hatch, stay out of the light.</p>
+          </div>
+        </div>
+        <div class="fun-text">
+          <h3>Midnight Heist</h3>
+          <p>
+            A thief has to cross a guarded museum, slip past a searchlight, grab the gold and
+            climb out the hatch without ever stepping into the light. Nobody tells it how.
+            It gets +10 for escaping, −10 for getting caught, and 60,000 nights to figure it out.
+          </p>
+          <p>
+            That's the real trained thief in there, Q-table and all. Think you're sneakier? Take
+            over and race its ghost while it grades every move you make, chess.com style. The
+            full game has five museums, laser grids and a guard that learned to hunt you.
+          </p>
+          <p class="fun-credit">Built from scratch in NumPy and Pygame while working through Sutton &amp; Barto. The full game wants a keyboard.</p>
+          <ul class="tags" role="list"><li>Q-learning</li><li>Multi-agent RL</li><li>Function approximation</li><li>Pygame</li></ul>
+          <p class="p-links">
+            <a class="btn btn-live" href="https://midnight-heist.abhiroopverma.com/" target="_blank" rel="noopener"><span class="live-dot" aria-hidden="true"></span><span class="btn-label">Play the full game</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></a>
+            <a class="btn btn-ghost" href="https://github.com/AbhiroopVerma/Midnight-Heist" target="_blank" rel="noopener"><span class="btn-label">View on GitHub</span><svg class="btn-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>
           </p>
         </div>
       </div>
