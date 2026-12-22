@@ -9,6 +9,7 @@ main.js        hero value-iteration field, project visuals, small interactions
 404.html       not-found page
 CNAME          custom domain for GitHub Pages
 assets/        favicon (put your photo / CV / og image here)
+               turn-image.bin is assets/demo.bin from the Turn-Image repo
 ```
 
 Run locally: `python3 -m http.server` in this folder, then open http://localhost:8000.
