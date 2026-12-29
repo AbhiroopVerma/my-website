@@ -19,18 +19,20 @@
     });
   }
 
-  // Links keep their menu so "open in new tab" and "copy link" still work.
+  // Links keep their menu (new tab, copy link, saving the resume), and so does selected text
+  // (copy, translate, read aloud).
   document.addEventListener("contextmenu", (e) => {
+    if (String(window.getSelection())) return;
     if (e.target instanceof Element && e.target.closest("a[href], input, textarea")) return;
     e.preventDefault();
   });
 
-  // Selected text can still be dragged; pictures and links can't.
+  // Text and links can still be dragged; pictures can't.
   document.addEventListener("dragstart", (e) => {
-    if (e.target instanceof Element) e.preventDefault();
+    if (e.target instanceof Element && e.target.closest("canvas, img, svg") && !e.target.closest("a[href]")) e.preventDefault();
   });
 
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s") e.preventDefault();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "s") e.preventDefault();
   }, true);
 })();
