@@ -7,7 +7,9 @@ index.html     all the content
 styles.css     design tokens at the top, then one block per section
 main.js        hero value-iteration field, Just for fun canvases, small interactions
 projects.js    the playable canvas on each project card, one block per project
-404.html       not-found page
+404.html       not-found page (styles in 404.css)
+guard.js       loaded first: anti-framing, right-click / drag / Ctrl+S off
+fonts.css      self-hosted fonts, framed-page styles
 CNAME          custom domain for GitHub Pages
 assets/        favicon (put your photo / CV / og image here)
                turn-image.bin is assets/demo.bin from the Turn-Image repo
